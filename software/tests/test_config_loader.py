@@ -23,9 +23,13 @@ class TestConfigLoader(unittest.TestCase):
         # Validaciones de integridad sobre los datos cargados
         self.assertEqual(loader.device_name, "Dev1", "El device_name no coincide.")
         self.assertEqual(loader.sampling_rate_hz, 100, "El sampling_rate_hz no coincide.")
-        self.assertEqual(len(loader.channels), 16, "No se cargaron los 16 canales esperados.")
+        self.assertEqual(len(loader.channels), 14, "No se cargaron los 14 canales configurados.")
+        channel = next(channel for channel in loader.channels if channel.id == "CH01")
+        self.assertAlmostEqual(channel.amplifier_gain, 266.55739251719604)
+        self.assertEqual(channel.amplifier_gain_nominal, 251.0)
+        self.assertAlmostEqual(channel.amplifier_offset_v, -0.034958220045393146)
         
-        print("\n[+] Prueba superada: ConfigLoader interpretó correctamente los 16 canales del YAML.")
+        print("\n[+] ConfigLoader interpretó correctamente los 14 canales del YAML.")
 
 if __name__ == "__main__":
     unittest.main()

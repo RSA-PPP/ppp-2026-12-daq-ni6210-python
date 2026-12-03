@@ -1,171 +1,151 @@
 # Configuración Maestra de Sensores Geotécnicos (NI USB-6210)
 device_name: "Dev1"
 sampling_rate_hz: 100
-# buffer_size_per_channel: 1000
 
 channels:
   # =================================================================
-  # CANALES DE DEFORMACIÓN (Galgas Extensométricas + INA114AP)
+  # CANALES DE DEFORMACIÓN (Galgas/Celdas + INA114AP)
   # =================================================================
   - id: "CH01"
     physical_name: "ai0"
     sensor_type: "strain_gauge_bridge"
     terminal_config: "DIFFERENTIAL"
-    voltage_range: [-1.0, 1.0] # Límite de seguridad del INA114AP. Se validará en banco.
+    voltage_range: [-10.0, 10.0] 
     gauge_factor: 2.1
-    excitation_voltage_v: 5.0
-    amplifier_gain: 501.0 # Requerirá ajuste exacto tras caracterización con resistencias patrón (Fase 3)
+    excitation_voltage_v: 8.0
+    amplifier_gain: 266.55739251719604
+    amplifier_gain_nominal: 251.0
+    amplifier_offset_v: -0.034958220045393146
     engineering_unit: "ue"
 
   - id: "CH02"
     physical_name: "ai1"
     sensor_type: "strain_gauge_bridge"
     terminal_config: "DIFFERENTIAL"
-    voltage_range: [-1.0, 1.0]
+    voltage_range: [-10.0, 10.0]
     gauge_factor: 2.1
-    excitation_voltage_v: 5.0
-    amplifier_gain: 501.0
+    excitation_voltage_v: 8.0
+    amplifier_gain: 501
     engineering_unit: "ue"
 
   # =================================================================
-  # CANALES DE DESPLAZAMIENTO (Potenciómetros Lineales)
+  # CANALES DE DESPLAZAMIENTO (Potenciómetros Lineales 0-5V)
   # =================================================================
-  - id: "CH03"
+  - id: "CH03_POT1"
     physical_name: "ai2"
     sensor_type: "potentiometer_displacement"
-    # En la Fase 4 evaluaremos experimentalmente RSE vs NRSE para mitigar cross-talk y bucles de masa.
-    terminal_config: "RSE" # Topología referenciada inicial. Sujeta a evaluación contra NRSE.
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0 # Pendiente teórica inicial. Se caracterizará metrológicamente luego.
-      intercept_mm: 0.0 # Intercepto neutro inicial
-    engineering_unit: "mm"
-
-  - id: "CH04"
-    physical_name: "ai3"
-    sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
+      slope_mm_per_v: 10.0 
+      intercept_mm: 0.0 
     engineering_unit: "mm"
 
-  - id: "CH05"
-    physical_name: "ai4"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH06"
-    physical_name: "ai5"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH07"
-    physical_name: "ai6"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH08"
-    physical_name: "ai7"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH09"
-    physical_name: "ai8"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH10"
-    physical_name: "ai9"
-    sensor_type: "potentiometer_displacement"
-    terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
-    calibration:
-      slope_mm_per_v: 10.0
-      intercept_mm: 0.0
-    engineering_unit: "mm"
-
-  - id: "CH11"
+  - id: "CH04_POT2"
     physical_name: "ai10"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0
     engineering_unit: "mm"
 
-  - id: "CH12"
+  - id: "CH05_POT3"
+    physical_name: "ai3"
+    sensor_type: "potentiometer_displacement"
+    terminal_config: "RSE"
+    voltage_range: [0.0, 5.0]
+    calibration:
+      slope_mm_per_v: 10.0
+      intercept_mm: 0.0
+    engineering_unit: "mm"
+
+  - id: "CH06_POT4"
     physical_name: "ai11"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0
     engineering_unit: "mm"
 
-  - id: "CH13"
+  - id: "CH07_POT5"
+    physical_name: "ai4"
+    sensor_type: "potentiometer_displacement"
+    terminal_config: "RSE"
+    voltage_range: [0.0, 5.0]
+    calibration:
+      slope_mm_per_v: 10.0
+      intercept_mm: 0.0
+    engineering_unit: "mm"
+
+  - id: "CH08_POT6"
     physical_name: "ai12"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0
     engineering_unit: "mm"
 
-  - id: "CH14"
+  - id: "CH09_POT7"
+    physical_name: "ai5"
+    sensor_type: "potentiometer_displacement"
+    terminal_config: "RSE"
+    voltage_range: [0.0, 5.0]
+    calibration:
+      slope_mm_per_v: 10.0
+      intercept_mm: 0.0
+    engineering_unit: "mm"
+
+  - id: "CH10_POT8"
     physical_name: "ai13"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0
     engineering_unit: "mm"
 
-  - id: "CH15"
+  - id: "CH11_POT9"
+    physical_name: "ai6"
+    sensor_type: "potentiometer_displacement"
+    terminal_config: "RSE"
+    voltage_range: [0.0, 5.0]
+    calibration:
+      slope_mm_per_v: 10.0
+      intercept_mm: 0.0
+    engineering_unit: "mm"
+
+  - id: "CH12_POT10"
     physical_name: "ai14"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0
     engineering_unit: "mm"
 
-  - id: "CH16"
+  - id: "CH13_POT11"
+    physical_name: "ai7"
+    sensor_type: "potentiometer_displacement"
+    terminal_config: "RSE"
+    voltage_range: [0.0, 5.0]
+    calibration:
+      slope_mm_per_v: 10.0
+      intercept_mm: 0.0
+    engineering_unit: "mm"
+
+  - id: "CH14_POT12"
     physical_name: "ai15"
     sensor_type: "potentiometer_displacement"
     terminal_config: "RSE"
-    voltage_range: [0.0, 10.0]
+    voltage_range: [0.0, 5.0]
     calibration:
       slope_mm_per_v: 10.0
       intercept_mm: 0.0

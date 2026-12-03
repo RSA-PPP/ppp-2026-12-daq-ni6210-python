@@ -8,7 +8,7 @@ import numpy as np
 
 @dataclass
 class PotentiometerCalibration:
-    """Almacena los coeficientes metrológicos experimentales del banco de desplazamiento."""
+    """Almacena coeficientes obtenidos con un patrón de desplazamiento documentado."""
     slope_mm_per_v: float
     intercept_mm: float
 
@@ -30,6 +30,8 @@ class Channel:
     gauge_factor: Optional[float] = None
     excitation_voltage_v: Optional[float] = None
     amplifier_gain: Optional[float] = None
+    amplifier_gain_nominal: Optional[float] = None
+    amplifier_offset_v: Optional[float] = None
     
     # Parámetros exclusivos para sensores potenciométricos
     calibration: Optional[PotentiometerCalibration] = None
@@ -74,6 +76,19 @@ class Channel:
             ):
                 raise ValueError(
                     f"GF, Vex y ganancia deben ser positivos en el puente {self.id}."
+                )
+            if self.amplifier_gain_nominal is not None and (
+                not isfinite(self.amplifier_gain_nominal)
+                or self.amplifier_gain_nominal <= 0
+            ):
+                raise ValueError(
+                    f"La ganancia nominal debe ser positiva y finita en {self.id}."
+                )
+            if self.amplifier_offset_v is not None and not isfinite(
+                self.amplifier_offset_v
+            ):
+                raise ValueError(
+                    f"El offset del amplificador debe ser finito en {self.id}."
                 )
         elif self.sensor_type == "potentiometer_displacement":
             if not self.calibration:

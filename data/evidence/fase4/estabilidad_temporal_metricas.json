@@ -1,0 +1,9 @@
+{
+  "files_analyzed": 1,
+  "segments": 2,
+  "all_recordings_continuous": true,
+  "max_observed_dt_s": 0.0010000000000047748,
+  "last_40s_ac_rms_uV": {
+    "ajuste_v10mv_251_003_20261201_164240_muestreo_real_fs1000Hz.csv": 39438.673658687025
+  }
+}

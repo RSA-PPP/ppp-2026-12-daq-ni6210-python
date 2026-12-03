@@ -1,0 +1,51 @@
+{
+  "exp1_sin_carga": {
+    "files_analyzed": 13,
+    "zero_reference_found": false,
+    "gain_one_reference_found": false,
+    "linear_fit": {
+      "slope": 2.110436070322039e-05,
+      "intercept": 0.0570205224249353,
+      "r_squared": 0.18890775491188128
+    },
+    "warnings": [
+      "No se encontró medición cero; V_cero y Std_cero no calculados.",
+      "No se encontró no_gain/G=1; G_medida y Error_Relativo_Pct no calculados."
+    ]
+  },
+  "exp2_silencios_70ms": {
+    "files_analyzed": 14,
+    "normalization_source": "minimo_G_teo:11",
+    "reference_voltage_v": 0.008808849294354838,
+    "total_gaps_over_50ms": 10256,
+    "max_observed_dt_s": 0.4510000000000005
+  },
+  "exp3_barrido_ganancia_500uv": {
+    "files_analyzed": 15,
+    "reference_gain": 11.0,
+    "linear_fit": {
+      "slope": 0.00043220024382774704,
+      "intercept": -0.002161496962377024,
+      "r_squared": 0.9995323764142986
+    }
+  },
+  "exp4_barrido_voltaje_251g": {
+    "G_teo": 251.0,
+    "G_real": 266.55739251719604,
+    "polaridad": 1.0,
+    "V_offset_V": -0.034958220045393146,
+    "R2": 0.9994954076101551,
+    "NoLinealidad_FS_pct": 1.618332477498196,
+    "Error_G_pct": 6.198164349480492,
+    "Ruido_RMS_uV_mean": 66780.11696105076,
+    "Ruido_RMS_uV_median": 66683.99337001872,
+    "Ruido_RMS_uV_max": 67644.54196991648,
+    "Residual_max_abs_mV": 2.175380149135056,
+    "V_full_scale_V": 0.1344210895710385,
+    "files_analyzed": 22,
+    "input_min_uV": 500.0,
+    "input_max_uV": 1000.0,
+    "analysis_window_s": 40.0,
+    "nonlinearity_definition": "max(abs(residual)) divided by measured output full-scale span"
+  }
+}
