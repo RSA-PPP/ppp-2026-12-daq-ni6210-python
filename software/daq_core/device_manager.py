@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any, Callable, Optional
 
 import nidaqmx
@@ -35,14 +36,20 @@ class DeviceManager:
         *,
         config_path: str = "software/sensors_config.yaml",
         samples_per_channel: int = 1000,
+        sampling_rate_hz: Optional[float] = None,
         task_factory: TaskFactory = nidaqmx.Task,
         system_factory: SystemFactory = System.local,
     ) -> None:
         if samples_per_channel <= 0:
             raise ValueError("samples_per_channel debe ser mayor que cero.")
+        if sampling_rate_hz is not None and (
+            not isfinite(sampling_rate_hz) or sampling_rate_hz <= 0
+        ):
+            raise ValueError("sampling_rate_hz debe ser positivo y finito.")
 
         self.config_loader = config_loader or ConfigLoader(config_path)
         self.samples_per_channel = samples_per_channel
+        self.sampling_rate_hz = sampling_rate_hz
         self._task_factory = task_factory
         self._system_factory = system_factory
         self._task: Optional[Any] = None
@@ -71,7 +78,11 @@ class DeviceManager:
             task = self._task_factory()
             self._configure_channels(task, self.config_loader.channels)
             task.timing.cfg_samp_clk_timing(
-                rate=self.config_loader.sampling_rate_hz,
+                rate=(
+                    self.sampling_rate_hz
+                    if self.sampling_rate_hz is not None
+                    else self.config_loader.sampling_rate_hz
+                ),
                 sample_mode=AcquisitionType.CONTINUOUS,
                 samps_per_chan=self.samples_per_channel,
             )

@@ -88,6 +88,21 @@ class TestDeviceManager(unittest.TestCase):
         self.loader.load_and_validate.assert_called_once_with()
         self.assertIsNone(self.manager.task)
 
+    def test_explicit_sampling_rate_overrides_configuration(self):
+        manager = DeviceManager(
+            config_loader=self.loader,
+            sampling_rate_hz=1000,
+            task_factory=lambda: self.task,
+            system_factory=lambda: self.system,
+        )
+
+        manager.initialize()
+
+        self.assertEqual(
+            self.task.timing.cfg_samp_clk_timing.call_args.kwargs["rate"],
+            1000,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

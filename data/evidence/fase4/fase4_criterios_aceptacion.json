@@ -1,0 +1,228 @@
+{
+  "estimator": "iqr_filtered_mean",
+  "window_samples": 250,
+  "sampling_rate_hz": 1000.0,
+  "threshold_quantile": 0.95,
+  "threshold_margin": 1.1,
+  "max_std_v": 0.058228596824410506,
+  "max_std_ue": 52.01113161386157,
+  "max_iqr_v": 0.054839075534257736,
+  "max_iqr_ue": 48.98353267546132,
+  "max_range_v": 0.3387092846438701,
+  "max_trend_v_per_s": 0.040557258705466136,
+  "max_trend_ue_per_s": 36.22668302979131,
+  "max_dt_relative_error": 0.25,
+  "continuity_rule": "max(abs(diff(t)-1/fs)/(1/fs)) <= 0.25; cualquier muestra descartada rechaza la ventana",
+  "windows_used_for_thresholds": 611,
+  "source_recording": "ajuste_v10mv_251_003_20261201_164240_muestreo_real_fs1000Hz.csv",
+  "continuity_audit": [
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 2.688821387764051e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "point_measurement_windows.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000000009,
+      "max_relative_dt_error": 5.4643789493269423e-14,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH01",
+      "source": "ajuste_v10mv_251_003_20261201_164240_muestreo_real_fs1000Hz.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000047748,
+      "max_relative_dt_error": 2.3646883062777846e-11,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH02",
+      "source": "ajuste_v10mv_251_003_20261201_164240_muestreo_real_fs1000Hz.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000047748,
+      "max_relative_dt_error": 2.3646883062777846e-11,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    },
+    {
+      "channel_id": "CH03_POT1",
+      "source": "ajuste_v10mv_251_003_20261201_164240_muestreo_real_fs1000Hz.csv",
+      "expected_dt_s": 0.001,
+      "max_observed_dt_s": 0.0010000000000047748,
+      "max_relative_dt_error": 2.3646883062777846e-11,
+      "intervals_over_tolerance": 0,
+      "continuous": true
+    }
+  ],
+  "calibration": {
+    "gain_effective": 266.55739251719604,
+    "offset_v": -0.034958220045393146,
+    "engineering_unit": "ue"
+  },
+  "precision_target_v": 0.001,
+  "noise_sigma_fraction": 0.25,
+  "outlier_fraction": 0.01,
+  "outlier_amplitude_scale": 10.0,
+  "analysis_seed": 20261203
+}

@@ -1,0 +1,4 @@
+sensor_type,channel_id,sample_count,window_duration_s,replicate_count,median_std_v,median_mean_median_difference_v,median_relative_dispersion_percent,reference_spread_percent,selected_window,selection_status,recommended_estimator,estimator_status,estimator_score_v
+strain_gauge_bridge,CH01,50,0.05,2,0.0013731204760399575,0.0003386610161000003,0.20928061597415942,85.82725040513832,False,insufficient_replicates,,missing_perturbation_evidence,
+strain_gauge_bridge,CH02,50,0.05,3,0.003720447706933469,0.0003024961526003622,0.0792422635782362,99.37279171359334,False,reference_levels_not_comparable,,missing_perturbation_evidence,
+strain_gauge_bridge,CH02,100,0.1,1,0.0002472886613869926,2.4003021792395884e-13,0.05276854947210883,0.0,False,insufficient_replicates,,missing_perturbation_evidence,
