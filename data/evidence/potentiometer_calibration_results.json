@@ -1,0 +1,20 @@
+{
+  "generated_at_utc": "2026-11-09T21:01:26.885166+00:00",
+  "criteria": {
+    "r_squared_min": 0.9995,
+    "hysteresis_percent_max": 0.5
+  },
+  "results": [
+    {
+      "channel_id": "CH14_POT12",
+      "points": 20,
+      "slope_mm_per_v": 32.356972075430406,
+      "intercept_mm": -83.85302872064916,
+      "r_squared": 0.008217617602511607,
+      "hysteresis_mm": 8.356118311470057,
+      "hysteresis_percent_full_scale": 9.284575901633398,
+      "max_absolute_residual_mm": 48.50153024288447,
+      "conforms": false
+    }
+  ]
+}
