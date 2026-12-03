@@ -17,3 +17,6 @@ PyQt5>=5.15.9
 
 # Configuración y Serialización
 PyYAML>=6.0
+
+# Pruebas
+pytest>=8.0.0

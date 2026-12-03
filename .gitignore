@@ -34,11 +34,13 @@ venv.bak/
 session_diagnostic.log
 
 # === Datos Locales y Archivos Temporales de Adquisición ===
-# Permite conservar la estructura pero ignora volcados masivos generados en pruebas
+# Los datasets experimentales grandes se ignoran, pero sus carpetas se conservan.
 data/raw_samples/*
 !data/raw_samples/.gitkeep
-data/evidence/*
-!data/evidence/.gitkeep
+!data/raw_samples/fase3_*/
+!data/raw_samples/fase4_estabilidad_temporal/
+data/raw_samples/fase3_*/*.csv
+data/raw_samples/fase4_estabilidad_temporal/*.csv
 
 # === IDEs y Editores ===
 .vscode/
@@ -53,3 +55,6 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Archivo de estado local de KiCad
+docs/hardware/kicad/*.kicad_prl
