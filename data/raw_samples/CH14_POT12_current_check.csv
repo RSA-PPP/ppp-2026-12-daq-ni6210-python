@@ -1,0 +1,2 @@
+timestamp_utc,channel_id,direction,displacement_mm,sample_count,voltage_mean_v,voltage_std_v,voltage_min_v,voltage_max_v
+2026-11-09T21:20:10.033344+00:00,CH14_POT12,up,10,100,1.89801087121,0.00545217776352,1.88196599046,1.91056766299
