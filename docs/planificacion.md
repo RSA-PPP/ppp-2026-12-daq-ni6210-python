@@ -1,12 +1,12 @@
 ---
-titulo: "Plan de Trabajo de Prácticas Preprofesionales: Desarrollo de Sistema DAQ de 16 Canales para Sensores Geotécnicos de Presa con NI USB-6210 y Python"
+titulo: "Plan de Trabajo de Prácticas Preprofesionales: Desarrollo de Sistema DAQ de 14 Canales para Sensores Geotécnicos de Presa con NI USB-6210 y Python"
 proyecto: "Sistema de Adquisición, Calibración y Caracterización Metrológica de Sensores Geotécnicos en Python (NI USB-6210)"
 codigo_proyecto: "RSA-PPP-2026-12"
 area_tematica: "Instrumentación Virtual, Procesamiento Digital de Señales, Metrología Asistida por Computador, Python (NI-DAQmx) y Sensores Geotécnicos"
-estado: "En Ejecución"
-version: "1.0"
+estado: "Fase 7 en cierre; Fase 5 con cierre parcial"
+version: "2.0"
 fecha_creacion: "2026-09-28"
-fecha_actualizacion: "2026-09-28"
+fecha_actualizacion: "2026-12-22"
 
 practicante:
   nombre: "Christopher Carchipulla"
@@ -30,12 +30,12 @@ cronograma:
 tecnologias:
   - "Hardware de Adquisición de Datos: National Instruments NI USB-6210 (16 entradas analógicas, resolución de 16 bits, hasta 250 kSPS, bus USB de alta velocidad)"
   - "Acondicionamiento Analógico Especializado: Amplificadores de instrumentación de precisión Burr-Brown/TI INA114AP para Puentes de Wheatstone"
-  - "Sensores Geotécnicos e Instrumentación: 2 Canales de Puentes de Wheatstone (galgas extensométricas de deformación) y 14 Sensores potenciométricos lineales de desplazamiento"
+  - "Sensores Geotécnicos e Instrumentación: 2 Canales de Puentes de Wheatstone (galgas extensométricas de deformación) y 12 Sensores potenciométricos lineales de desplazamiento"
   - "Entorno y Lenguaje de Programación: Python 3.10+ en entorno virtual (.venv), VS Code, Git/GitHub"
-  - "Librerías de Control y Adquisición: NI-DAQmx (controlador oficial de National Instruments), PyDAQmx / nidaqmx-python"
-  - "Procesamiento Numérico y Visualización: NumPy, SciPy (filtros digitales pasabajas Butterworth y media móvil), Matplotlib / PyQtGraph para monitoreo multicanal en tiempo real"
-  - "Formatos de Datos y Configuración: YAML / JSON para desacoplamiento de parámetros y calibración; CSV estructurado y Parquet para series temporales"
-  - "Instrumental de Calibración: Multímetro digital de banco de 6.5 dígitos, caja de décadas de resistencias patrón (precisión 0.05%), micrómetro digital de precisión sobre banco de desplazamiento"
+  - "Librerías de Control y Adquisición: NI-DAQmx (controlador oficial de National Instruments) y nidaqmx-python"
+  - "Procesamiento Numérico y Visualización: NumPy, SciPy (filtros digitales pasabajas Butterworth y media móvil), Matplotlib para gráficas de evidencia; PySide6 y PyQtGraph para la interfaz de seis pestañas"
+  - "Formatos de Datos y Configuración: YAML para parámetros y calibración; CSV estructurado para series temporales; JSON para métricas"
+  - "Instrumental de Calibración: Multímetro digital de banco de 6.5 dígitos y caja de décadas de resistencias patrón (precisión 0.05%); el patrón de desplazamiento se definirá según los recursos disponibles y la aprobación del tutor"
 
 repositorio:
   url: "https://github.com/RSA-PPP/ppp-2026-12-daq-ni6210-python"
@@ -57,15 +57,15 @@ topics:
 ## 1. Antecedentes y Justificación Técnica
 
 ### 1.1. Contexto del Sistema y Estado Inicial del Artefacto
-La Red Sísmica del Austro (RSA) dispone de instrumentación geotécnica especializada para la supervisión de deformaciones milimétricas y desplazamientos relativos en juntas, galerías y taludes de presas hidroeléctricas. Dentro de este instrumental, se cuenta con una tarjeta física de acondicionamiento de señales diseñada para conectar simultáneamente **16 transductores geotécnicos**:
+La Red Sísmica del Austro (RSA) dispone de instrumentación geotécnica especializada para la supervisión de deformaciones milimétricas y desplazamientos relativos en juntas, galerías y taludes de presas hidroeléctricas. Dentro de este instrumental, se cuenta con una tarjeta física de acondicionamiento de señales diseñada para conectar simultáneamente **14 transductores**:
 * **2 canales para Puentes de Wheatstone:** Destinados a galgas extensométricas para medición de deformación inducida por esfuerzos estructurales. La señal diferencial de microvoltios producida por el desbalance del puente es amplificada por circuitos integrados de instrumentación de ultra bajo ruido **INA114AP**.
-* **14 canales para sensores potenciométricos:** Diseñados para transductores lineales de desplazamiento de hilo o vástago, cuya variación resistiva genera una tensión proporcional a la posición relativa de bloques o fisuras.
+* **12 canales para sensores potenciométricos:** Diseñados para transductores lineales de desplazamiento de hilo o vástago, cuya variación resistiva genera una tensión proporcional a la posición relativa de bloques o fisuras.
 
 Para digitalizar estas variables con alto estándar metrológico, se dispone de una tarjeta de adquisición de datos **National Instruments NI USB-6210** (16 entradas analógicas, convertidor ADC de 16 bits de aproximaciones sucesivas con velocidad agregada de hasta 250 kSPS). Sin embargo, el sistema carece de una plataforma de software unificada, trazable y automatizada en **Python** que gobierne la digitalización multicanal, aplique el equilibrado y cero eléctrico, convierta voltajes a magnitudes de ingeniería ($\mu\varepsilon$ y mm) y audite continuamente la salud del cableado y los sensores.
 
 ### 1.2. Limitaciones Críticas o Cuellos de Botella Identificados
 * **Cálculo Teórico Desvinculado de la Realidad del Circuito:** La ganancia real de los amplificadores INA114AP depende críticamente de la resistencia de ajuste $R_G$ ($G = 1 + 50\,\text{k}\Omega/R_G$). En los esquemas no se dispone de una validación experimental de dicha ganancia ni del cálculo de los umbrales de saturación analógica ante variaciones de la tensión de excitación.
-* **Falta de Justificación en la Topología de Tierra (RSE, NRSE o Diferencial):** La tarjeta NI USB-6210 permite configurar los canales en modo referenciado (RSE/NRSE) o diferencial. Al usar 16 canales en modo de terminal común, existe un alto riesgo de acoplamiento de bucles de masa (*ground loops*) e interferencia cruzada (*cross-talk*) entre los potenciometros y las etapas de alta ganancia de los puentes si no se establece un esquema riguroso de puesta a tierra.
+* **Falta de Justificación en la Topología de Tierra (RSE, NRSE o Diferencial):** La tarjeta NI USB-6210 permite configurar los canales en modo referenciado (RSE/NRSE) o diferencial. Al usar todas las entradas en modo de terminal común, existe un alto riesgo de acoplamiento de bucles de masa (*ground loops*) e interferencia cruzada (*cross-talk*) entre los potenciometros y las etapas de alta ganancia de los puentes si no se establece un esquema riguroso de puesta a tierra.
 * **Configuración 'Hardcoded' sin Trazabilidad Metrológica:** Los parámetros de calibración (pendiente, intercepto, factor de galga, cero inicial) se encontraban dispersos o fijados rígidamente dentro del código, impidiendo sustituir sensores en campo o actualizar coeficientes sin recompilar la aplicación.
 * **Inexistencia de Filtrado Digital y Monitoreo en Tiempo Real:** La presencia de ruido industrial de 60 Hz y transitorios electromagnéticos en los cables de instrumentación de presas exige el diseño de etapas de filtrado digital deterministas (filtros IIR Butterworth o promedios móviles) y una interfaz de supervisión gráfica ágil que no degrade el determinismo temporal del motor de adquisición.
 * **Carencia de Diagnóstico de Salud de Canal:** No existía detección automática de saturación (voltaje fuera de rango $\pm 10\text{ V}$), desconexiones de cable (*open-circuit*) o derivas excesivas de cero durante registros continuos.
@@ -73,212 +73,162 @@ Para digitalizar estas variables con alto estándar metrológico, se dispone de 
 ### 1.3. Desacoplamiento del Alcance y Propuesta de Solución
 La presente pasantía de **144 horas** aborda el diseño, desarrollo, calibración metrológica y validación de una suite de instrumentación virtual completa en **Python** gobernando la tarjeta NI USB-6210:
 1. **Auditoría Circuital y Mapeo Físico:** Análisis de los planos esquemáticos, deducción matemática de ganancias y comprobación experimental en banco de las tensiones de excitación y límites seguros para la NI USB-6210.
-2. **Arquitectura de Software Desacoplada:** Desarrollo en Python orientado a objetos con la librería oficial `nidaqmx`, aislando la lógica de adquisición en un motor modular e implementando un archivo de configuración externo (YAML/JSON) para la asignación y calibración de los 16 canales.
+2. **Arquitectura de Software Desacoplada:** Desarrollo en Python orientado a objetos con la librería oficial `nidaqmx`, aislando la lógica de adquisición en un motor modular e implementando un archivo de configuración externo (YAML) para la asignación y calibración de los 14 canales (2 DIFF y 12 RSE).
 3. **Calibración y Procesamiento de Señales:** Algoritmos de tara/cero de software, conversión a unidades físicas ($\mu\varepsilon$ y mm), filtrado digital en tiempo real contra ruido de 60 Hz y registro sincronizado en CSV con archivos de diagnóstico.
-4. **Validación Metrológica:** Pruebas progresivas en banco (sin sensores, con resistencias patrón de precisión y con banco micrométrico de desplazamiento) culminando en un ensayo de estrés continuo de 24 a 48 horas.
+4. **Validación Metrológica:** Pruebas progresivas en banco (sin sensores, con resistencias patrón de precisión y con un patrón de desplazamiento documentado) y ensayos reales en prensa y en varillas con registro temporal continuo.
 
 ---
 
 ## 2. Objetivos del Plan de Trabajo
 
+> Desde esta sección, el documento sigue la planificación rectora de
+> [`planificacion_rev.md`](planificacion_rev.md) (7 fases, 144 horas), con dos precisiones: la
+> configuración es de **2 puentes diferenciales y 12 potenciómetros RSE** (14 canales) y el
+> archivo de configuración es **YAML** (`software/sensors_config.yaml`), no JSON.
+
 ### 2.1. Objetivo General
-Desarrollar, caracterizar y validar experimentalmente un sistema de instrumentación virtual en Python para la tarjeta de adquisición National Instruments NI USB-6210, integrando el acondicionamiento analógico de 2 puentes de Wheatstone con amplificadores INA114AP y 14 sensores potenciométricos de desplazamiento, con el propósito de garantizar un registro continuo, filtrado, calibrado y metrológicamente trazable para la auscultación geotécnica de presas de la RSA.
+Desarrollar, caracterizar y validar experimentalmente un sistema de adquisición en Python basado en la NI USB-6210 para la medición de deformaciones y desplazamientos mediante puentes de Wheatstone y transductores analógicos, orientado principalmente a bancos de ensayo estructural y complementariamente a mediciones de campo.
 
 ### 2.2. Objetivos Específicos
-1. **Auditoría de Hardware y Entorno NI-DAQmx:** Analizar los esquemas de la tarjeta de acondicionamiento, calcular y verificar experimentalmente las ganancias de los amplificadores INA114AP, comprobar los límites seguros de tensión ($\pm 10\text{ V}$) y configurar el entorno de ejecución en Python con el controlador oficial `nidaqmx`.
-2. **Arquitectura de Software y Configuración Externa:** Diseñar e implementar una arquitectura de software orientada a objetos desacoplada, gobernada por un archivo externo estructurado (YAML/JSON) que defina la correspondencia de canal físico, modo de conexión (RSE/NRSE/Diferencial), ganancias y coeficientes individuales de calibración.
-3. **Módulo de Procesamiento para Puentes de Wheatstone:** Implementar el equilibrado eléctrico, ajuste dinámico de cero (tara) y las ecuaciones analíticas de conversión de microvoltios a microdeformación ($\mu\varepsilon$), validando la respuesta estática y linealidad con resistencias patrón.
-4. **Módulo de Calibración de Desplazamiento Potenciométrico:** Desarrollar el pipeline de adquisición simultánea de los 14 canales potenciométricos, ejecutando el procedimiento metrológico de calibración en banco para determinar pendiente, intercepto, linealidad ($R^2$) y evaluar la diafonía (*cross-talk*) entre canales.
-5. **Filtrado Digital, GUI en Tiempo Real y Ensayo de Estrés:** Implementar filtros digitales pasabajas para rechazo de armónicos de red (60 Hz), desarrollar una interfaz gráfica de monitoreo en tiempo real con detección de alarmas/saturación y validar la estabilidad temporal en un ensayo continuo de adquisición multicanal.
+1. Revisar y documentar el hardware de acondicionamiento, la asignación física de canales y la configuración diferencial/single-ended.
+2. Calcular la ganancia nominal de los INA114AP y caracterizar la ganancia efectiva y la constante de transducción de los canales de deformación.
+3. Desarrollar una arquitectura modular en Python con configuración externa de canales, adquisición y calibración.
+4. Diseñar y evaluar un procedimiento de medición puntual basado en ventanas de muestras, comparando estimadores y rechazo de valores atípicos.
+5. Implementar un modo configurable de registro temporal para observar la evolución de la señal.
+6. Caracterizar por software los límites operativos, la saturación, las desconexiones y las condiciones anómalas de cada tipo de canal.
+7. Validar el sistema con ensayos controlados de deformación y desplazamiento, documentando repetibilidad, linealidad, estabilidad y criterios de uso.
 
 ---
 
-## 3. Plan de Trabajo Detallado y Checkpoints Cuantificables
+## 3. Plan de Trabajo Detallado y Checkpoints
 
-### Fase 1: Auditoría Circuital, Cálculo de Ganancias y Setup del Entorno NI-DAQmx
-* **Duración:** 15 horas (Semana 1)
-* **Objetivo:** Inspeccionar los esquemas electrónicos de la tarjeta de acondicionamiento, calcular teóricamente las características de transferencia, comprobar los niveles eléctricos de seguridad y poner a punto el entorno de control con la NI USB-6210.
-* **Actividades técnicas:**
-  1. Análisis minucioso de los esquemas circuitales de la tarjeta analógica: identificación de reguladores de tensión, rieles de alimentación, referencias analógicas (AGND) y digitales (DGND).
-  2. Cálculo analítico de la ganancia nominal de los dos amplificadores de instrumentación INA114AP en función de la resistencia $R_G$:
-     $$G = 1 + \frac{50\,\text{k}\Omega}{R_G}$$
-     y determinación teórica del rango admisible de tensión diferencial en la entrada antes de provocar saturación en los rieles de salida.
-  3. Verificación instrumental en banco: medir tensiones de excitación para los puentes de Wheatstone y para los 14 divisores potenciométricos con multímetro de 6.5 dígitos, garantizando que ninguna salida supere el rango de $\pm 10\text{ V}$ admisible por la NI USB-6210.
-  4. Configuración del entorno de software en Python 3.10+ (`.venv`), instalación de los drivers oficiales NI-DAQmx y verificación del reconocimiento del hardware mediante `nidaqmx.system.System.local().devices`.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 1.1:** Memoria técnica de cálculo circuital elaborada con la deducción de ganancias de los INA114AP y la tabla de rangos esperados de tensión para los 16 canales.
-  - [ ] **CP 1.2:** Mediciones de tensión y rizado de las fuentes de alimentación documentadas; verificación de que los voltajes entregados a los conectores de la NI USB-6210 son seguros.
-  - [ ] **CP 1.3:** Script en Python ejecutado con éxito detectando el número de serie, modelo y canales disponibles de la NI USB-6210 conectada por USB.
+Leyenda: **[x]** con evidencia en el repositorio · **[~]** parcial · **[ ]** pendiente.
 
----
+### Fase 1: Revisión del hardware, mapeo de canales y entorno NI-DAQmx
+* **Duración:** 15 horas · **Tag:** `v0.1.0`
+* **Actividades:**
+  1. Revisión de esquemas y tarjeta de acondicionamiento: alimentación, excitación, INA114AP y conectores.
+  2. Identificación de los dos canales diferenciales (`ai0`, `ai1`) y de los doce RSE (`ai2`–`ai7`, `ai10`–`ai15`).
+  3. Cálculo de la ganancia nominal $G = 1 + 50\,\text{k}\Omega/R_G$, sin asumirla como respuesta real del canal.
+  4. Medición en banco de alimentación, excitación, cero y rangos de salida.
+  5. Instalación de NI-DAQmx y `nidaqmx-python`, e identificación programática de la NI USB-6210.
+* **Checkpoints:**
+  - [x] **CP 1.1:** Mapa físico y funcional de canales (`software/sensors_config.yaml`).
+  - [x] **CP 1.2:** Ganancias nominales y mediciones eléctricas iniciales (informe técnico).
+  - [x] **CP 1.3:** Script de diagnóstico operativo (`python/scripts/diagnostico_daq.py`).
 
-### Fase 2: Arquitectura del Software en Python y Módulo de Configuración Desacoplado
-* **Duración:** 30 horas (Semanas 2–3)
-* **Objetivo:** Diseñar e implementar la estructura del software modular orientada a objetos y el esquema de configuración externa desacoplada para los 16 canales de adquisición.
-* **Actividades técnicas:**
-  1. Diseño de la arquitectura de clases en Python:
-     * `DeviceManager`: Encargado de la inicialización, reserva de tareas (`nidaqmx.Task`) y liberación determinista de recursos DAQ.
-     * `ConfigLoader`: Parser y validador de esquema de configuración externa.
-     * `Channel`: Abstracción de canal físico con atributos de modo de conexión, unidades, ganancias y coeficientes de calibración.
-     * `DataEngine`: Motor de muestreo continuo basado en buffers y callbacks asíncronos.
-  2. Creación del archivo de configuración desacoplado `sensors_config.yaml` estructurado con la especificación de los 16 canales:
-     ```yaml
-     device_name: "Dev1"
-     sampling_rate_hz: 100
-     channels:
-       - id: "CH01"
-         physical_name: "ai0"
-         sensor_type: "strain_gauge_bridge"
-         terminal_config: "DIFFERENTIAL" # o RSE / NRSE
-         voltage_range: [-1.0, 1.0]
-         gauge_factor: 2.1
-         excitation_voltage_v: 5.0
-         amplifier_gain: 501.0
-         engineering_unit: "ue"
-       - id: "CH03"
-         physical_name: "ai2"
-         sensor_type: "potentiometer_displacement"
-         terminal_config: "RSE"
-         voltage_range: [0.0, 10.0]
-         calibration:
-           slope_mm_per_v: 10.0
-           intercept_mm: 0.0
-         engineering_unit: "mm"
-     ```
-  3. Implementación de validaciones de integridad: comprobar que los canales físicos solicitados no excedan la capacidad del dispositivo ni existan solapamientos de recursos.
-  4. Ensayos de adquisición continua de prueba en bucle durante 1 hora sobre canales flotantes/referenciados evaluando consumo de memoria y ausencia de desbordamiento de búfer (*buffer overflow*).
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 2.1:** Archivo `sensors_config.yaml` definido y validado contra un esquema estricto; el código carga dinámicamente cualquier modificación sin tocar el código fuente.
-  - [ ] **CP 2.2:** Tarea de adquisición multicanal de NI-DAQmx generada dinámicamente a partir del archivo YAML con asignación correcta de rangos y modos de terminal.
-  - [ ] **CP 2.3:** Prueba de estabilidad del motor de adquisición superada: 1 hora de captura continua sin fugas de memoria (*memory leaks*) ni excepciones en el hilo principal.
+### Fase 2: Arquitectura de software y configuración externa
+* **Duración:** 24 horas · **Tag:** `v0.2.0`
+* **Actividades:**
+  1. Módulos para dispositivo, canales, configuración, adquisición, calibración y almacenamiento (`software/daq_core/`).
+  2. Archivo **YAML** con asignación física, tipo de conexión, rango, unidades y constantes.
+  3. Modos separados de medición puntual y registro temporal.
+  4. Validación de rangos, asignaciones y conflictos antes de iniciar una tarea NI-DAQmx.
+  5. Almacenamiento de datos crudos, resultados y metadatos de cada sesión.
+* **Checkpoints:**
+  - [x] **CP 2.1:** Configuración externa funcional.
+  - [x] **CP 2.2:** Tareas NI-DAQmx para canales diferenciales y single-ended.
+  - [x] **CP 2.3:** Arquitectura documentada y repositorio reproducible (completado en la Fase 6 con `instalar_entorno.ps1`).
 
----
+### Fase 3: Caracterización de canales de deformación y constante de transducción
+* **Duración:** 24 horas · **Tags:** `v0.3.0`, `v0.3.1`
+* **Actividades:**
+  1. Verificación de los puentes en condiciones conocidas.
+  2. Caracterización de la ganancia efectiva con estímulos eléctricos controlados.
+  3. Determinación de la constante de transducción del conjunto.
+  4. Cero/tara y conversión de tensión a deformación.
+  5. Linealidad, repetibilidad, offset, deriva y límites reales de salida.
+  6. Umbrales de saturación a partir de los límites del acondicionamiento.
+* **Resultado:** para $G$ nominal 251 (22 capturas, 500–1000 µV) la ganancia efectiva es **266.5574**, el offset **−0.0349582 V** y $R^2 = 0.9995$ (`data/evidence/fase3/`).
+* **Checkpoints:**
+  - [~] **CP 3.1:** Curva experimental de CH01; CH02 conserva la ganancia nominal porque se usa para otra señal.
+  - [~] **CP 3.2:** Ganancia y offset almacenados en YAML. Es una calibración eléctrica: falta la constante mecánica con patrón.
+  - [~] **CP 3.3:** Límites documentados; la saturación real del amplificador debe confirmarse en banco.
 
-### Fase 3: Adquisición, Equilibrado y Calibración de Puentes de Wheatstone (INA114AP)
-* **Duración:** 15 horas (Semana 4)
-* **Objetivo:** Implementar la lógica de equilibrado, tara de software y conversión analítica de microvoltios a microdeformación ($\mu\varepsilon$) para los canales basados en INA114AP.
-* **Actividades técnicas:**
-  1. Conexión de resistencias patrón de precisión ($350.0\,\Omega \pm 0.05\%$) en la tarjeta analógica para simular un puente de Wheatstone perfectamente equilibrado.
-  2. Implementación de la rutina de tara automática (*Zero Calibration*): capturar una ventana temporal (ej. 100 muestras), promediar la tensión residual de offset del amplificador y almacenar dicho valor como referencia cero.
-  3. Caracterización de ganancia real experimental: introducir desequilibrios conocidos mediante resistencias calibradas en paralelo (resistencia de shunt) y medir la tensión de salida para contrastar la ganancia efectiva frente a la ganancia teórica de diseño.
-  4. Implementación de la ecuación de conversión de voltaje a deformación mecánica:
-     $$\Delta\varepsilon = \frac{4 \cdot (V_{out} - V_{zero})}{V_{ex} \cdot G \cdot GF} \cdot 10^6\quad [\mu\varepsilon]$$
-     donde $V_{ex}$ es la tensión de excitación real, $G$ la ganancia del INA114AP y $GF$ el factor de galga (*Gauge Factor*).
-  5. Evaluación de linealidad, estabilidad térmica del cero y umbral antes de la saturación del amplificador operacional.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 3.1:** Ganancia real de los dos amplificadores INA114AP medida experimentalmente y contrastada con el valor teórico, con discrepancia documentada inferior al $2\%$.
-  - [ ] **CP 3.2:** Subrutina de equilibrado y cero eléctrico ejecutada en menos de 2 segundos, reduciendo el offset residual a $< 0.1\,\mu\varepsilon$.
-  - [ ] **CP 3.3:** Curva de calibración de deformación vs resistencia de shunt con coeficiente $R^2 \ge 0.999$ para ambos canales de puente.
+### Fase 4: Desarrollo y evaluación de la medición puntual
+* **Duración:** 24 horas · **Tag:** `v0.4.0`
+* **Actividades:**
+  1. Ventanas configurables variando frecuencia y número de muestras.
+  2. Comparación de media, mediana, media recortada, filtros IQR/MAD y moda.
+  3. Sensibilidad a ruido, valores atípicos y perturbaciones.
+  4. Selección del tamaño de ventana y del estimador.
+  5. Criterios de estabilidad para aceptar una lectura.
+  6. Registro del valor, dispersión, número de muestras y parámetros.
+* **Resultado:** estimador `iqr_filtered_mean` con **N = 250** muestras a 1000 Hz (0.25 s). Los umbrales proceden de una sola captura continua, tomada con una fuente ruidosa: son referencias iniciales y no límites metrológicos (`data/evidence/fase4/informe_validacion_fase4.md`).
+* **Checkpoints:**
+  - [x] **CP 4.1:** Informe comparativo de métodos estadísticos.
+  - [x] **CP 4.2:** Procedimiento implementado y configurable.
+  - [~] **CP 4.3:** Criterios definidos; falta confirmarlos con más sesiones y una fuente estable.
 
----
+### Fase 5: Calibración de canales de desplazamiento y aplicación estructural
+* **Duración:** 24 horas · **Tag:** `v0.5.0` · **Estado: cierre parcial**
+* **Actividades:**
+  1. Calibración de transductores potenciométricos con desplazamientos conocidos.
+  2. Pendiente, intercepto, linealidad, repetibilidad e histéresis.
+  3. Interferencia entre canales y comportamiento con múltiples entradas.
+  4. Aplicación del procedimiento de medición puntual.
+  5. Ensayo representativo y planteamiento de medición de grietas en campo.
+* **Motivo del cierre parcial:**
+  * En la **PCB prototipo** no funcionan las rutas de POT1 (`ai2`), POT3 (`ai3`), POT8 (`ai13`) y POT9 (`ai6`). Se sospecha de soldaduras o pistas abiertas, sin confirmar. No es una avería de la NI USB-6210.
+  * No hay coeficientes **mm/V aprobados**: faltó un patrón de desplazamiento independiente. Los valores 10 mm/V del YAML son provisionales y no deben usarse para reportar milímetros.
+* **Por qué no bloqueó la Fase 6:** esos ensayos usaron `ai0`, `ai1` y `ai15` (POT12), cuyas rutas funcionan, y se analizan en voltios. La calibración puede añadirse después sin repetirlos, porque los CSV guardan siempre la lectura cruda.
+* **Checkpoints:**
+  - [ ] **CP 5.1:** Coeficientes de calibración obtenidos y almacenados.
+  - [~] **CP 5.2:** Captura de los 14 canales durante 1422 s a 1 kHz, sin huecos en el archivo (`data/evidence/fase5/`); falta la secuencia de eventos del montaje.
+  - [~] **CP 5.3:** Procedimiento de banco y propuesta de campo en [`fase5_procedimiento.md`](fase5_procedimiento.md), sin validación de campo.
 
-### Fase 4: Adquisición y Calibración Metrológica de Sensores Potenciométricos (14 Canales)
-* **Duración:** 30 horas (Semanas 5–6)
-* **Objetivo:** Implementar la adquisición paralela de los 14 canales analógicos potenciométricos y ejecutar el protocolo metrológico de calibración en banco de desplazamiento.
-* **Actividades técnicas:**
-  1. Conexión de los 14 canales potenciométricos a las entradas analógicas de la NI USB-6210, justificando técnicamente la elección del modo de terminal (RSE vs NRSE) para minimizar bucles de tierra.
-  2. Evaluación experimental de diafonía (*cross-talk*): excitar un canal con una señal de gran amplitud (ej. escalón 0 a 10 V) y medir con osciloscopio y con el ADC si se inducen tensiones espurias en los canales adyacentes.
-  3. Montaje del banco de calibración de desplazamiento: acoplar potenciómetros de prueba a un micrómetro digital de precisión sobre base rígida.
-  4. Ejecución del ensayo metrológico en 10 puntos de desplazamiento conocidos a lo largo de todo el rango útil (recorrido de ida y vuelta para evaluar histeresis).
-  5. Algoritmo de regresión lineal por mínimos cuadrados en Python (`scipy.optimize` / `numpy.polyfit`) para determinar automáticamente la pendiente ($k$), el intercepto ($b$) y el coeficiente de determinación ($R^2$), actualizando los valores calculados en el archivo `sensors_config.yaml`.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 4.1:** Adquisición síncrona de los 14 canales analógicos sin interferencia cruzada detectable (aislamiento de diafonía $> 60\text{ dB}$).
-  - [ ] **CP 4.2:** Curvas de calibración generadas para los sensores potenciométricos con coeficiente de determinación $R^2 \ge 0.9995$ e histeresis inferior al $0.5\%$ del fondo de escala.
-  - [ ] **CP 4.3:** Actualización automática y desacoplada de los coeficientes de calibración en el archivo de configuración sin alterar el código ejecutable.
+### Fase 6: Registro temporal, interfaz gráfica y validación integral
+* **Duración:** 21 horas · **Tag:** `v0.6.0`
+* **Actividades realizadas:**
+  1. **Compensación de fase de 180°** entre la fuente de excitación y la señal amplificada, disponible en vivo y sobre CSV.
+  2. **Captura continua de 8 h** para evaluar la deriva: se reportó una magnitud inferior a 0.5 µV/min. *Observación experimental; el CSV está pendiente de adjuntar y no se verifica en este repositorio.*
+  3. **Ensayos reales en prensa de 100 toneladas** con el transductor de presión manométrica Honeywell Sensotec `90002143 / 060-H109-03` (registros `ajuste_exp_oil_1` y `ajuste_exp_oil_2`).
+  4. **Desarrollo e integración de la interfaz gráfica** de seis pestañas (`software/gui/`).
+  5. **Deformación de dos varillas de distinto diámetro** con el potenciómetro OMEGA `LDI-119-200-A0110A` alimentado a 5 V: `test3` (sin desvío) y `test5` (el potenciómetro se desvió entre 88.7 s y 110.8 s; ese tramo no debe usarse). Falta registrar qué diámetro corresponde a cada ensayo.
+* **Resultado de la compensación:** en los cinco registros disponibles el ruido del cociente `ai1/ai0` **no cambia** (menos de 0.03 %). La excitación casi no tiene rizado de 60 Hz (menos de 0.01 mV) y no está correlacionada con la señal, así que no hay componente en contrafase que cancelar. La función sirve cuando el rizado de la excitación aparece invertido en la señal.
+* **Entregables y checkpoints:**
+  - [x] **CP 6.1:** Gráficas de deformación de varillas y potenciómetro, con resumen y métricas (`data/evidence/fase6/`).
+  - [x] **CP 6.2:** Interfaz de usuario con [manual de usuario](manual_usuario.md).
+  - [x] **CP 6.3:** Repositorio reproducible en otro ordenador con Windows (`instalar_entorno.ps1`, `iniciar_gui.bat`).
+  - [ ] **Evidencia pendiente:** CSV de la captura de 8 h.
 
----
-
-### Fase 5: Filtrado Digital en Tiempo Real, Detección de Anomalías y Persistencia Segura
-* **Duración:** 24 horas (Semanas 7–8)
-* **Objetivo:** Desarrollar los módulos de acondicionamiento digital de señales, supervisión de fallos de hardware y almacenamiento sincronizado de alta integridad.
-* **Actividades técnicas:**
-  1. Diseño e implementación de filtros digitales en Python utilizando `scipy.signal`:
-     * Filtro pasabajas IIR Butterworth de 4to orden (frecuencia de corte $f_c = 10\text{ Hz}$) para eliminar armónicos de la red eléctrica ($60\text{ Hz}$) y ruido electromagnético.
-     * Opción de filtro de media móvil configurable para estabilización de lecturas estáticas de alta resolución.
-  2. Implementación del módulo de diagnóstico y detección proactiva de anomalías:
-     * Alerta de saturación: Detección si $|V| \ge 9.95\text{ V}$ indicando desborde del ADC o fallo de amplificador.
-     * Alerta de circuito abierto / desconexión de sensor: Detección de canales flotantes o lecturas fijas atípicas.
-     * Alerta de deriva térmica excesiva en puentes.
-  3. Desarrollo del subsistema de almacenamiento de datos:
-     * Generación de archivos CSV fechados con doble flujo: datos brutos en voltios (`raw_voltages_YYYYMMDD.csv`) y datos convertidos a unidades de ingeniería (`engineering_data_YYYYMMDD.csv`).
-     * Archivo de log de auditoría de sesión (`session_diagnostic.log`) registrando eventos de tara, constantes de calibración aplicadas y errores detectados.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 5.1:** Filtro digital en tiempo real validado; atenuación comprobada superior a $40\text{ dB}$ para la componente de ruido de 60 Hz sin generar latencia perceptible en la adquisición.
-  - [ ] **CP 5.2:** Sistema de diagnóstico detectando con éxito la desconexión intencional de un sensor o la saturación por sobreesfuerzo en menos de 100 ms con registro en log.
-  - [ ] **CP 5.3:** Archivos de datos generados con estructura tabular perfecta, incluyendo cabeceras de metadatos, marcas de tiempo ISO 8601 y sin pérdida de muestras durante ráfagas de escritura en disco.
+### Fase 7: Documentación, manual de operación e informe final
+* **Duración:** 12 horas · **Tag:** `v1.0.0`
+* **Actividades:**
+  1. Manual de operación en Markdown y PDF: instalación, conexión, recorrido de la interfaz, formatos y solución de problemas.
+  2. Repositorio reproducible: dependencias, scripts de instalación y arranque, y pruebas automáticas.
+  3. Informe técnico final con resultados, limitaciones y conclusiones.
+* **Checkpoints:**
+  - [x] **CP 7.1:** Manual de operación ([MD](manual_usuario.md) y [PDF](manual/manual_usuario.pdf)).
+  - [x] **CP 7.2:** Repositorio documentado y reproducible.
+  - [~] **CP 7.3:** Informe técnico final redactado; pendiente de revisión y aprobación del tutor.
 
 ---
 
-### Fase 6: Interfaz Gráfica de Monitoreo en Tiempo Real y Ensayo Continuo de Estrés
-* **Duración:** 18 horas (Semanas 9–10)
-* **Objetivo:** Construir una interfaz visual para inspección de los 16 canales y someter al sistema completo a una prueba de estabilidad prolongada de 24 a 48 horas continuas.
-* **Actividades técnicas:**
-  1. Desarrollo de una interfaz gráfica de usuario (GUI) ligera y reactiva (utilizando `PyQtGraph` o `matplotlib` integrado en ventana GUI) con:
-     * Panel general tipo cuadrícula (*grid*) con barras de nivel y semáforos de estado para los 16 canales.
-     * Visor temporal tipo osciloscopio multicanal para inspeccionar ondas y transitorios en canales seleccionados.
-     * Indicadores numéricos instantáneos con unidades físicas claras ($\mu\varepsilon$ y mm).
-     * Botón de calibración de cero / tara en caliente y botón de exportación rápida.
-  2. Optimización de concurrencia: asegurar que la GUI se ejecute en un hilo secundario independiente del hilo de adquisición de NI-DAQmx para garantizar que el renderizado gráfico jamás ralentice el muestreo por hardware.
-  3. Ejecución de la **Prueba Integral de Estrés Continuo (24 a 48 horas)** en laboratorio:
-     * Monitoreo ininterrumpido de los 2 puentes y 14 potenciómetros.
-     * Análisis de deriva del cero a lo largo del ciclo diurno/nocturno.
-     * Verificación de estabilidad del driver USB y ausencia total de fugas de memoria o congelamientos.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 6.1:** Interfaz gráfica operativa con refresco fluido ($\ge 25\text{ FPS}$) manteniendo una carga de CPU inferior al $15\%$ en el equipo de cómputo.
-  - [ ] **CP 6.2:** Prueba de 24 horas continuas de adquisición completada sin un solo error de búfer, reconexión de USB ni pérdida de paquetes.
-  - [ ] **CP 6.3:** Reporte cuantitativo de deriva de cero generado demostrando la estabilidad metrológica del acondicionamiento a lo largo de un ciclo térmico completo.
+## 4. Resumen de Fases y Cronograma (144 Horas)
+
+| Fase | Semanas | Horas | Enfoque principal | Estado |
+| :---: | :---: | :---: | :--- | :--- |
+| **1** | 1 | **15 h** | Hardware, mapeo de canales y NI-DAQmx | Completada |
+| **2** | 2–3 | **24 h** | Arquitectura de software y configuración YAML | Completada |
+| **3** | 3–5 | **24 h** | Puentes de Wheatstone y ganancia efectiva | Completada (calibración eléctrica) |
+| **4** | 5–6 | **24 h** | Medición puntual y tratamiento estadístico | Completada (umbrales iniciales) |
+| **5** | 7–8 | **24 h** | Desplazamiento y aplicación estructural | Cierre parcial |
+| **6** | 8–10 | **21 h** | Registro temporal, interfaz y ensayos reales | Completada (CSV de 8 h pendiente) |
+| **7** | 10–11 | **12 h** | Manual, repositorio e informe final | En revisión del tutor |
+| **Total** | **~10.5** | **144 h** | | |
 
 ---
 
-### Fase 7: Manual de Metrología, Guía de Troubleshooting e Informe Técnico Final
-* **Duración:** 12 horas (Semanas 10–11)
-* **Objetivo:** Elaborar la documentación institucional de ingeniería, el manual de calibración para técnicos y el Informe Técnico Final de prácticas preprofesionales.
-* **Actividades técnicas:**
-  1. Elaboración del Manual de Operación y Calibración Metrológica: guía paso a paso para el equilibrado de puentes INA114AP, conexión de potenciómetros, edición de `sensors_config.yaml` y ejecución de ensayos en campo.
-  2. Redacción de la Guía de Solución de Problemas (*Troubleshooting*) con catálogo de fallas comunes: resolución de bucles de tierra, ruidos de 60 Hz, reemplazo de transductores y códigos de excepción del driver NI-DAQmx.
-  3. Redacción del Informe Técnico Final bajo el formato formal institucional de la RSA y la Universidad de Cuenca, compilando la formulación matemática, diagramas de bloques, curvas de calibración y análisis de resultados.
-  4. Revisión técnica con el tutor institucional, incorporación de observaciones y entrega del repositorio de código en GitHub debidamente documentado.
-* **Checkpoints medibles para revisión:**
-  - [ ] **CP 7.1:** Borrador consolidado del Informe Técnico Final, Manual de Calibración y Guía de Troubleshooting entregado al tutor para revisión.
-  - [ ] **CP 7.2:** Repositorio en GitHub estructurado con código modular, entorno virtual reproducible (`requirements.txt`), archivo de configuración ejemplo y documentación en Markdown.
-  - [ ] **CP 7.3:** Aprobación definitiva del informe por los tutores y suscripción de las actas de culminación de prácticas.
+## 5. Entregables
 
----
+1. **Hardware y mapeo:** asignación de 2 canales DIFF y 12 RSE, ganancias nominales y mediciones eléctricas.
+2. **Software modular en Python:** adquisición con NI-DAQmx, configuración YAML, medición puntual, registro temporal e interfaz gráfica.
+3. **Caracterización:** ganancia efectiva y offset de CH01. Pendientes: coeficientes mm/V y curva de carga con patrón.
+4. **Medición puntual:** estimador, ventana y criterios de estabilidad iniciales.
+5. **Ensayos reales:** gráficas y métricas de prensa y varillas (`data/evidence/fase6/`).
+6. **Manual de usuario e informe técnico final.**
 
-## 4. Resumen de Fases y Cronograma Semanal (144 Horas)
+## 6. Consideraciones de diseño
 
-El trabajo se organiza en bloques semanales de **14 horas** (a lo largo de **10.5 semanas**) estructurado con checkpoints cuantificables para garantizar una ejecución técnica rigurosa:
-
-| Fase | Semanas | Horas | Enfoque Principal |
-| :---: | :---: | :---: | :--- |
-| **Fase 1** | Semana 1 | **15 h** | Auditoría circuital, cálculo de ganancias de INA114AP, seguridad eléctrica y conexión NI-DAQmx. |
-| **Fase 2** | Semanas 2–3 | **30 h** | Arquitectura modular en Python (POO), archivo de configuración YAML desacoplado y buffer DAQ. |
-| **Fase 3** | Semana 4 | **15 h** | Equilibrado, tara de cero y ecuaciones analíticas de microdeformación para puentes de Wheatstone. |
-| **Fase 4** | Semanas 5–6 | **30 h** | Adquisición de 14 potenciómetros, análisis de diafonía (*cross-talk*) y calibración micrométrica. |
-| **Fase 5** | Semanas 7–8 | **24 h** | Filtro pasabajas contra 60 Hz, detección proactiva de fallas/saturación y persistencia CSV/log. |
-| **Fase 6** | Semanas 9–10 | **18 h** | Interfaz gráfica en tiempo real (PyQtGraph) y ensayo continuo de estrés de 24 horas. |
-| **Fase 7** | Semanas 10–11 | **12 h** | Manual de calibración metrológica, guía de troubleshooting, repositorio e Informe Final. |
-| **Total** | **~10.5 Semanas** | **144 h** | **Planificación Global de Prácticas Preprofesionales** |
-
----
-
-## 5. Entregables y Criterios de Éxito de la Pasantía
-
-1. **Memoria de Cálculo y Auditoría de Hardware:**
-   * Documento técnico justificando el cálculo de ganancia de los amplificadores INA114AP, análisis de márgenes de saturación y asignación de topologías de conexión analógica (RSE/NRSE/Diferencial) para los 16 canales.
-2. **Suite de Software Modular en Python:**
-   * Código fuente completo, orientado a objetos y documentado, utilizando la librería oficial `nidaqmx`.
-   * Archivo de configuración desacoplado (`sensors_config.yaml`) que permite modificar la calibración y comportamiento de los sensores sin tocar el código ejecutable.
-   * Pipeline de filtrado digital con rechazo probado a ruido de red eléctrica de 60 Hz y rutinas de calibración de cero de software.
-3. **Módulo de Diagnóstico y Persistencia de Datos:**
-   * Sistema de detección y registro de fallos en tiempo real (saturación de canal, desconexión de sensor y deriva).
-   * Almacenamiento continuo con doble volcado (voltajes crudos y unidades de ingeniería en CSV) con registros de auditoría de sesión fechados.
-4. **Interfaz de Monitoreo Gráfico en Tiempo Real:**
-   * Panel interactivo multicanal en `PyQtGraph` mostrando lecturas instantáneas, tendencias temporales y semáforos de advertencia sin introducir latencias en la adquisición de datos.
-5. **Evidencia Experimental y Validación Metrológica:**
-   * Curvas de calibración de deformación y desplazamiento con coeficientes de correlación $R^2 \ge 0.999$.
-   * Registro continuo de la prueba de estrés de 24 horas demostrando estabilidad temporal, determinismo y ausencia de desbordamiento de búfer.
-6. **Manual de Operación, Guía de Troubleshooting e Informe Final:**
-   * Manual práctico de uso y calibración metrológica para los investigadores y técnicos de la RSA.
-   * Guía de resolución de problemas (*troubleshooting*) de conectividad DAQ y ruidos de instrumentación.
-   * Informe Técnico Final formal en el estándar institucional de la RSA y la Universidad de Cuenca.
+El sistema conserva siempre las mediciones originales en voltios, de modo que cualquier filtrado, promedio, calibración o conversión posterior pueda revisarse. La columna `Carga_Instantanea_Ton` de los CSV usa la sensibilidad nominal de diseño (100 Ton = 4.85 V); no es una calibración.
