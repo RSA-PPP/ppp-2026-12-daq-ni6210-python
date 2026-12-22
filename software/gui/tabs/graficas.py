@@ -712,6 +712,7 @@ class GraficasMixin:
         for info in state["plots"]:
             # Cada gráfica tiene su propio error para no contaminar a las demás.
             plot_error = error
+            ya_visible = info["widget"].updatesEnabled()
             info["widget"].setUpdatesEnabled(False)
             try:
                 if plot_error is None:
@@ -722,6 +723,7 @@ class GraficasMixin:
             except Exception as exc:
                 plot_error = f"Error al actualizar la gráfica: {exc}"
             self._mostrar_aviso_plot(info, plot_error)
+            info["widget"].setUpdatesEnabled(ya_visible)
         self._programar_render(state)
         self._actualizar_status(state, tiempos, error)
 
@@ -787,11 +789,15 @@ class GraficasMixin:
     # ---------------------------------------------------- repintado escalonado
 
     def _programar_render(self, state: dict) -> None:
-        """Repinta las gráficas de una en una para no congelar la ventana."""
-        for info in state["plots"]:
-            info["widget"].setUpdatesEnabled(False)
-        state["render_queue"] = deque(info["widget"] for info in state["plots"])
-        if state["render_queue"]:
+        """Muestra las gráficas recién creadas de una en una para no congelar la ventana.
+
+        Las que ya se muestran no pasan por la cola: con refrescos cada 100 ms, las
+        últimas de una cuadrícula nunca llegarían a repintarse.
+        """
+        state["render_queue"] = deque(
+            info["widget"] for info in state["plots"] if not info["widget"].updatesEnabled()
+        )
+        if state["render_queue"] and not state["render_timer"].isActive():
             state["render_timer"].start()
 
     def _habilitar_siguiente_plot(self, state: dict) -> None:

@@ -464,6 +464,22 @@ def test_error_de_una_grafica_no_contamina_a_las_demas(ventana, tmp_path, monkey
     ventana.cerrar_experimento()
 
 
+def test_todas_las_graficas_se_repintan_al_grabar(ventana):
+    ventana.pestanias.setCurrentIndex(1)
+    state = ventana.graph_states["raw"]
+    state["view"].setCurrentIndex(state["view"].findData("separate"))
+    widgets = [info["widget"] for info in state["plots"]]
+    assert len(widgets) == 3
+    assert ventana.iniciar_secuencia()
+    # Con el refresco en vivo activo, ninguna debe quedarse sin repintar.
+    esperar(lambda: all(w.updatesEnabled() for w in widgets), 2)
+    for _ in range(5):
+        state["pending"] = True
+        ventana.refrescar_graficas_pendientes("raw")
+        assert all(w.updatesEnabled() for w in widgets)
+    assert ventana.detener_secuencia()
+
+
 def test_denominador_cero_se_informa(ventana, tmp_path):
     filas = [f"{i},{i / 1000},0,0,7.97,1.0" for i in range(50)]
     ventana.cargar_csv_experimento(escribir_csv(tmp_path / "e.csv", filas))
