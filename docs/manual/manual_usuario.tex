@@ -1,0 +1,395 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=azul]{hyperref}
+
+\definecolor{azul}{HTML}{1757AC}
+\definecolor{fondo}{HTML}{F3F5F8}
+\hypersetup{
+  pdftitle={Manual de usuario: adquisición con NI USB-6210},
+  pdfauthor={Christopher Carchipulla}
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{fondo},
+  frame=single,
+  rulecolor=\color{fondo},
+  framesep=6pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true
+}
+\setlist{itemsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\captionsetup{font=small,labelfont=bf}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\large Red Sísmica del Austro (RSA)\par}
+  {\large Universidad de Cuenca\par}
+  \vspace{3cm}
+  {\color{azul}\rule{\linewidth}{1.2pt}\par}
+  \vspace{0.8cm}
+  {\Huge\bfseries Manual de usuario\par}
+  \vspace{0.6cm}
+  {\Large Sistema de adquisición con NI USB-6210\par}
+  \vspace{0.8cm}
+  {\color{azul}\rule{\linewidth}{1.2pt}\par}
+  \vfill
+  {\large Christopher Carchipulla\par}
+  {\large Tutor: Ing. Milton Muñoz\par}
+  \vspace{0.6cm}
+  {Versión 1.0 --- Diciembre de 2026\par}
+  \vspace*{1cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Qué hace el programa}
+
+El programa lee los canales analógicos de una tarjeta NI USB-6210, los muestra en vivo, los graba en archivos CSV y permite volver a abrirlos para analizarlos. Está pensado para dos señales de puente (excitación y señal amplificada con INA114AP) y hasta doce potenciómetros.
+
+Tres ideas ayudan a usarlo bien:
+
+\begin{itemize}
+  \item \textbf{Los voltajes se guardan crudos.} Ningún filtro, promedio o calibración modifica las columnas de voltaje del CSV.
+  \item \textbf{Abrir el programa no crea archivos.} La carpeta de sesión aparece con la primera grabación o calibración guardada.
+  \item \textbf{La columna de carga es orientativa.} \texttt{Carga\_\allowbreak{}Instantanea\_\allowbreak{}Ton} usa la sensibilidad nominal de diseño (100 Ton = 4.85 V). No es una calibración y no debe reportarse como carga medida.
+\end{itemize}
+
+\section{Instalación}
+
+\subsection{Requisitos}
+
+\begin{itemize}
+  \item Windows 10 u 11 de 64 bits.
+  \item Python 3.10 o posterior (probado con Python 3.13).
+  \item Controlador NI-DAQmx de National Instruments, solo si se usará la tarjeta.
+  \item Conexión a internet durante la instalación.
+\end{itemize}
+
+\subsection{Pasos}
+
+\begin{enumerate}
+  \item Descargue o clone el repositorio.
+  \item Abra PowerShell en la carpeta del proyecto y ejecute:
+
+\begin{lstlisting}
+powershell -ExecutionPolicy Bypass -File .\instalar_entorno.ps1
+\end{lstlisting}
+
+  \item Espere el mensaje «Entorno listo». El instalador crea \texttt{.venv}, instala las dependencias y muestra las tarjetas NI detectadas.
+  \item Abra el programa con doble clic en \texttt{iniciar\_\allowbreak{}gui.bat}.
+\end{enumerate}
+
+Si la ventana no aparece, ejecute lo siguiente para ver el error en la consola:
+
+\begin{lstlisting}
+.\iniciar_gui.bat --debug
+\end{lstlisting}
+
+\section{Conexión de la tarjeta}
+
+Conecte y desconecte los sensores con la alimentación apagada. Ninguna entrada debe superar $\pm$10 V respecto a AI GND.
+
+\begin{table}[H]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Canal} & \textbf{Modo} & \textbf{Terminales} & \textbf{Uso previsto} \\
+\midrule
+\texttt{ai0} & DIFF & 15 (AI 0, +) y 16 (AI 8, $-$) & Señal de excitación \\
+\texttt{ai1} & DIFF & 17 (AI 1, +) y 18 (AI 9, $-$) & Señal amplificada (INA114AP) \\
+\texttt{ai2}, \texttt{ai10} & RSE & 19 y 20 & POT 1 y POT 2 \\
+\texttt{ai3}, \texttt{ai11} & RSE & 21 y 22 & POT 3 y POT 4 \\
+\texttt{ai4}, \texttt{ai12} & RSE & 24 y 25 & POT 5 y POT 6 \\
+\texttt{ai5}, \texttt{ai13} & RSE & 26 y 27 & POT 7 y POT 8 \\
+\texttt{ai6}, \texttt{ai14} & RSE & 29 y 30 & POT 9 y POT 10 \\
+\texttt{ai7}, \texttt{ai15} & RSE & 31 y 32 & POT 11 y POT 12 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item En \textbf{DIFF} se mide la diferencia entre dos terminales. AI 8 y AI 9 son los retornos de \texttt{ai0} y \texttt{ai1}, por eso no aparecen como canales.
+  \item En \textbf{RSE} se mide cada terminal respecto a AI GND. Los potenciómetros deben compartir esa referencia.
+  \item En la PCB prototipo no funcionan las rutas de POT 1 (\texttt{ai2}), POT 3 (\texttt{ai3}), POT 8 (\texttt{ai13}) y POT 9 (\texttt{ai6}). Los pines de la tarjeta NI no están averiados.
+\end{itemize}
+
+\section{Vista general}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p0_inicio_sin_sesion.png}
+  \caption{Ventana al iniciar, sin sesión activa}
+\end{figure}
+
+La ventana tiene tres zonas:
+
+\begin{itemize}
+  \item \textbf{Hardware:} busca la tarjeta, elige el dispositivo y el canal monitoreado, y activa la simulación.
+  \item \textbf{Sesión de Calibración:} muestra la sesión y permite crear, cerrar o abrir carpetas y experimentos.
+  \item \textbf{Pestañas 1 a 6:} monitoreo, osciloscopio, ratiométrico, calibración, historial y configuración.
+\end{itemize}
+
+Al iniciar, el programa busca la tarjeta. Si no la encuentra, activa \textbf{Modo Simulación} y genera señales de prueba; el indicador naranja lo recuerda. Si conecta la tarjeta después, pulse \textbf{Buscar Tarjeta}.
+
+La tecla \texttt{F11} oculta las dos zonas superiores para dar más espacio a las gráficas. \texttt{Esc} las recupera.
+
+\section{Primer ensayo, paso a paso}
+
+\begin{enumerate}
+  \item Conecte la tarjeta y los sensores, y abra el programa.
+  \item Compruebe que el indicador dice «NI-USB-6210 Detectada».
+  \item En la pestaña 6, habilite los canales conectados y pulse \textbf{Guardar configuración}.
+  \item En la pestaña 1, compruebe que cada tarjeta muestra un voltaje razonable.
+  \item Elija o escriba una etiqueta y pulse \textbf{Grabar Datos}.
+  \item Observe la señal en las pestañas 2 y 3 mientras dura el ensayo.
+  \item Vuelva a la pestaña 1 y pulse \textbf{Detener Grabación}.
+  \item En la pestaña 5, haga doble clic sobre el archivo para analizarlo.
+\end{enumerate}
+
+\section{Sesiones}
+
+Una sesión es una carpeta con los CSV de una jornada y un archivo \texttt{manifiesto\_\allowbreak{}sesion.txt} que resume la configuración y los ensayos. Por defecto se guarda en \texttt{secuencias\_\allowbreak{}calibracion/\allowbreak{}}, dentro del proyecto.
+
+\begin{itemize}
+  \item \textbf{Estado inicial:} «Sin sesión activa (se crea al grabar o guardar)». Todavía no existe ninguna carpeta.
+  \item \textbf{Primera grabación o calibración guardada:} se crea la carpeta. Los ensayos siguientes usan la misma.
+  \item \textbf{Nueva Sesión:} pide un nombre y deja la sesión pendiente hasta el próximo guardado.
+  \item \textbf{Cerrar sesión:} vuelve al estado inicial. No borra archivos. Está disponible cuando hay una sesión creada y no se está grabando.
+  \item \textbf{Abrir Carpeta de Sesión:} abre la carpeta actual; si aún no existe, lo avisa y abre la carpeta base.
+\end{itemize}
+
+\section{Pestaña 1: monitoreo y grabación}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p1_ajuste_ratio.png}
+  \caption{Pestaña 1: división ratiométrica y grabación en curso}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Canal principal:} muestra el promedio en grande. La barra va de 0 a 5 V.
+  \item \textbf{Tarjetas de canales:} cada canal activo muestra su promedio, su variación pico a pico (Vpp) y su desviación ($\sigma$).
+  \item \textbf{División directa y compensada:} divide el numerador entre el denominador. \textbf{Invertir división} los intercambia.
+  \item \textbf{Ventana (N muestras):} cantidad de muestras que usa el cálculo; al lado se indica su duración.
+  \item \textbf{Resistencia Rg:} calcula la ganancia nominal del INA114AP. Es el mismo valor que aparece en la pestaña 6.
+  \item \textbf{Grabación de Datos:} elija una etiqueta o escriba otra. Queda en el nombre del archivo.
+\end{itemize}
+
+\subsection{Compensación de 180\textdegree{}}
+
+Si el rizado de la excitación aparece invertido en la señal amplificada, la división directa lo refuerza. La compensación invierte solo la parte alterna de una de las señales y conserva su nivel medio, con lo que el rizado se cancela. \textbf{Desfase 180\textdegree{} AC en} elige a cuál se aplica.
+
+Úsela solo si la tarjeta compensada muestra menos ruido RMS que la directa. En los cinco ensayos de la Fase 6 no hubo diferencia, porque la excitación casi no tenía rizado.
+
+\section{Pestaña 2: osciloscopio}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p2_osciloscopio_csv.png}
+  \caption{Pestaña 2: ensayo test3 abierto desde un CSV}
+\end{figure}
+
+Muestra los voltajes durante una grabación o los de un CSV abierto. No dibuja nada si no se está grabando ni hay un archivo abierto.
+
+\begin{itemize}
+  \item \textbf{Señales:} active o desactive cada canal. El botón \textbf{Canales} permite marcar todos o ninguno.
+  \item \textbf{Vista:} \emph{Todo junto}, \emph{Cuadrícula} (una gráfica por señal) o \emph{Principal + mini}.
+  \item \textbf{Modo:} \emph{Crudo} o \emph{Suavizado}, con la ventana W en muestras. El suavizado solo afecta al dibujo.
+  \item \textbf{Ajustar:} encuadra todos los datos. Con el ratón puede acercar y desplazar la gráfica.
+  \item \textbf{Limpiar:} vacía la gráfica en vivo sin tocar el CSV. Conviene usarlo en capturas muy largas, porque los datos en pantalla ocupan memoria.
+  \item \textbf{$\nearrow$:} abre la gráfica en otra ventana; al cerrarla vuelve a su pestaña.
+\end{itemize}
+
+Con muchos puntos, la gráfica dibuja el mínimo y el máximo de cada tramo. Los picos no se pierden, aunque no se dibuje cada muestra.
+
+\section{Pestaña 3: osciloscopio ratiométrico}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p3_ratiometrico_vivo.png}
+  \caption{Pestaña 3 en vivo, con señales simuladas en contrafase}
+\end{figure}
+
+Compara la división directa y la compensada, crudas y suavizadas. En vivo usa los canales y la ventana elegidos en la pestaña 1. La figura anterior es una simulación con rizado en contrafase: ahí la compensación sí reduce la oscilación.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p3_ratiometrico_csv.png}
+  \caption{Pestaña 3 con el ensayo real test3}
+\end{figure}
+
+Al analizar un CSV, el botón \textbf{División (CSV)} permite elegir numerador, denominador, desfase y ventana sin cambiar la pestaña 1. En el ensayo real las dos curvas se superponen.
+
+\section{Pestaña 4: calibración contra patrón}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p4_calibracion_patron.png}
+  \caption{Pestaña 4: puntos y recta de ejemplo, generados en simulación}
+\end{figure}
+
+\begin{enumerate}
+  \item En \textbf{Canal Monitoreado}, elija el canal que va a calibrar.
+  \item Aplique una carga conocida y espere a que la lectura se estabilice.
+  \item Escriba el valor del patrón y su unidad, y pulse \textbf{Capturar Punto con Valor Actual}.
+  \item Repita con varias cargas, de subida y de bajada. Todos los puntos deben usar la misma unidad.
+  \item Pulse \textbf{Calcular Regresión Lineal} y revise la ecuación y el R\textsuperscript{2}.
+  \item Pulse \textbf{Guardar Calibración en Sesión}.
+\end{enumerate}
+
+La recta se guarda como registro y no se aplica a los CSV ni a la configuración. Un R\textsuperscript{2} alto no basta: revise también la repetibilidad y la histéresis.
+
+\section{Pestaña 5: historial}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p5_historial.png}
+  \caption{Pestaña 5: lista de capturas y registro de eventos}
+\end{figure}
+
+Lista los CSV de la carpeta base. La columna \textbf{Formato} indica si se pueden abrir:
+
+\begin{itemize}
+  \item \textbf{Compatible:} contiene muestras crudas. Ábralo con doble clic o con \textbf{Abrir en Modo Análisis}.
+  \item \textbf{Heredado (solo consulta):} formato antiguo, por ejemplo \texttt{*\_\allowbreak{}calibracion\_\allowbreak{}promedios\_\allowbreak{}0.1s.csv}. Se lista, pero no se puede analizar.
+\end{itemize}
+
+El panel inferior registra lo ocurrido desde que se abrió el programa.
+
+\subsection{Modo análisis}
+
+Al abrir un CSV aparece una franja morada y las pestañas 1, 4 y 6 se bloquean. Para volver, pulse \textbf{Cerrar Experimento / Volver a Modo Vivo}. Durante la carga, el mismo botón permite cancelarla. Si el archivo supera 500 MB, el programa pide confirmación.
+
+\section{Pestaña 6: configuración}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p6_configuracion.png}
+  \caption{Pestaña 6: canales y cambios sin guardar}
+\end{figure}
+
+Marque los canales que quiere usar, edite sus etiquetas y elija el rango del ADC.
+
+\begin{table}[H]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Modo} & \textbf{Rangos disponibles} \\
+\midrule
+DIFF & $\pm$0.2, $\pm$1, $\pm$5 y $\pm$10 V \\
+RSE & $\pm$5 y $\pm$10 V \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Guardar configuración} muestra la lista de cambios y pide confirmación.
+  \item \textbf{Revertir cambios} descarta lo que no se ha guardado.
+  \item El indicador dice «Sin cambios» o «$\bullet$ Cambios sin guardar». No se puede grabar con cambios pendientes.
+  \item Si cambia un rango, el programa pregunta aparte si también debe escribirlo en \texttt{sensors\_\allowbreak{}config.yaml}. Responda \textbf{No} si el cambio es solo para esta sesión.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/p6_configuracion_parametros.png}
+  \caption{Pestaña 6: tiempos, INA114AP, carpeta y referencia}
+\end{figure}
+
+Más abajo se ajustan el refresco visual, la frecuencia de muestreo (Fs), la tensión de excitación, la resistencia Rg y la carpeta de sesiones. El último cuadro muestra la calibración eléctrica de referencia de CH01: ganancia efectiva 266.5574 y offset $-$0.0349582 V. Es informativo y no modifica las lecturas.
+
+\subsection{Límite de velocidad}
+
+La tarjeta tiene un solo convertidor que recorre los canales. El límite total es de \textbf{250 000 muestras por segundo}: Fs multiplicada por el número de canales activos. Las opciones de la interfaz (hasta 5000 Hz y 14 canales, 70 000 muestras por segundo) quedan por debajo; si una configuración lo superara, el programa no iniciaría la grabación.
+
+\subsection{Mezcla de rangos (\emph{ghosting})}
+
+Si un canal de $\pm$0.2 V o $\pm$1 V sigue a otro de $\pm$10 V, la entrada puede no asentarse a tiempo y mostrar parte de la señal anterior. Para evitarlo, use rangos parecidos, baje Fs, emplee fuentes de baja impedancia y deje deshabilitados los canales sin conectar.
+
+\section{Archivos CSV}
+
+Cada captura se llama \texttt{experimento\_\allowbreak{}ETIQUETA\_\allowbreak{}NNN\_\allowbreak{}FECHA\_\allowbreak{}HORA.csv}. Empieza con líneas de metadatos marcadas con \texttt{\#}:
+
+\begin{lstlisting}
+# Frecuencia_Muestreo_Fs_Hz,1000
+# Rg_Ohmios,1000.0
+# Rangos_ADC_V,ai0=10; ai1=10; ai2=10
+\end{lstlisting}
+
+Después viene una fila por muestra:
+
+\begin{table}[H]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Columna} & \textbf{Contenido} \\
+\midrule
+\texttt{Indice\_\allowbreak{}Muestra} & Número de muestra, desde 0 \\
+\texttt{Tiempo\_\allowbreak{}Hardware\_\allowbreak{}s} & Índice dividido entre Fs \\
+\texttt{Voltaje\_\allowbreak{}ai0\_\allowbreak{}DIFF\_\allowbreak{}V} & Canal monitoreado, en voltios \\
+\texttt{Carga\_\allowbreak{}Instantanea\_\allowbreak{}Ton} & Conversión nominal del canal monitoreado; no calibrada \\
+\texttt{ai1\_\allowbreak{}DIFF\_\allowbreak{}V}, \texttt{ai2\_\allowbreak{}RSE\_\allowbreak{}V}\ldots{} & Resto de canales activos, en voltios \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Una hora a 1000 Hz genera 3.6 millones de filas. Con tres canales ocupa alrededor de 280 MB, así que compruebe el espacio en disco antes de una captura larga.
+
+\section{Solución de problemas}
+
+\begin{table}[H]
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Síntoma} & \textbf{Qué hacer} \\
+\midrule
+Aparece «SIMULADOR\_USB6210» con la tarjeta conectada & Compruebe el cable y que la tarjeta aparezca en NI MAX; luego pulse \textbf{Buscar Tarjeta}. \\
+«NI-DAQmx no disponible» en el registro & Instale el controlador NI-DAQmx y reinicie el equipo. \\
+«No se pudo leer la tarjeta» & Cierre otros programas que la usen (NI MAX, LabVIEW) y revise el detalle en la pestaña 5. \\
+No se puede grabar & Guarde o revierta los cambios de la pestaña 6, cierre el modo análisis y habilite algún canal. \\
+«Límite de la tarjeta» & Baje Fs o deshabilite canales. \\
+Lecturas cercanas a $\pm$7 V, o que cambian solas, sin sensor & La entrada está al aire. Conecte el sensor o deshabilite el canal. \\
+Rizado de 60 Hz & Revise el blindaje, la referencia común y la fuente. El suavizado solo mejora la vista. \\
+«Denominador 0/NaN» & El denominador elegido no tiene señal. Cambie los canales de la división. \\
+«Linea N: \ldots{}» al abrir un CSV & El archivo está dañado en esa línea. Trabaje sobre una copia y conserve el original. \\
+«La tarjeta no responde» al detener & Espere. El CSV se cierra solo cuando termina la lectura, normalmente en unos segundos. \\
+No existe \texttt{.venv} & Ejecute de nuevo \texttt{instalar\_\allowbreak{}entorno.ps1}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Limitaciones conocidas}
+
+\begin{itemize}
+  \item No hay coeficientes mm/V aprobados: los potenciómetros se leen en voltios.
+  \item No hay una curva de carga o presión obtenida con patrón. La referencia de CH01 es una calibración eléctrica.
+  \item La interfaz no avisa automáticamente de la saturación del INA114AP. Vigile los voltajes cercanos al límite de salida del amplificador.
+  \item Los canales se leen uno tras otro. No use el sistema para medir desfases rápidos entre ellos.
+
+\end{itemize}
+\end{document}
