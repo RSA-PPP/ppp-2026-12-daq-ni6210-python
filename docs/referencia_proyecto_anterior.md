@@ -26,7 +26,7 @@ Se ha transferido al repositorio todo el desarrollo previo clasificado y depurad
    * **Esquemático del sistema (`Nidaq.kicad_sch`):** Diseño circuital completo que integra:
      * Conector principal de 32 pines (`J16`) para interfaz física con los bornes de la tarjeta **National Instruments NI USB-6210**.
      * 2 canales para puentes de Wheatstone instrumentados con amplificadores de instrumentación **INA114AP** (`J1` [Presión] y `J17` [Galgas]).
-     * 14 canales para sensores de desplazamiento potenciométricos (`J3` a `J15` y `POT_10`) con resistencias de polarización/protección de $220\,\Omega$ (`R_02` a `R_18`).
+     * 12 canales para sensores de desplazamiento potenciométricos (`J3` a `J15` y `POT_10`) con resistencias de polarización/protección de $220\,\Omega$ (`R_02` a `R_18`).
      * Rieles de alimentación y filtrado con condensadores de $68\text{ nF}$ (`C15`, `C16`) y conectores de fuente (`J18`, `J19`).
      * Mapeo completo de redes: `AI0` a `AI15`, `AISN` (AI Sense), `AGND` (tierra analógica) y `DGND` (tierra digital).
    * **Placa de circuito impreso corregida (`Nidaq_corregido.kicad_pcb`):** Ruteo de 2 capas ($162.0\text{ mm} \times 207.4\text{ mm}$) que superó la verificación de reglas de diseño (DRC) para ensamble y fabricación.
@@ -53,7 +53,7 @@ El material previo representa una base experimental de gran valor, pero **no con
   $$G = 1 + \frac{50\,\text{k}\Omega}{R_G}$$
   En el esquemático no se dispone de la verificación en banco con multímetro patrón de 6.5 dígitos del valor real de $R_G$, de la ganancia efectiva resultante, ni de los límites dinámicos de entrada diferencial antes de alcanzar la saturación del amplificador operacional.
 * **Topología de Tierra (RSE vs NRSE vs Diferencial):**  
-  En el esquemático coexisten las etiquetas `AGND` y `AISN` (AI Sense). Al muestrear 14 potenciómetros simultáneamente junto a 2 canales de alta ganancia (galgas), existe un riesgo severo de bucles de masa (*ground loops*) e inducción cruzada (*cross-talk*). Debes analizar y justificar la configuración terminal en la NI USB-6210 para garantizar inmunidad electromagnética.
+  En el esquemático coexisten las etiquetas `AGND` y `AISN` (AI Sense). Los 12 potenciómetros tienen tierra común y se validarán inicialmente canal por canal; debe documentarse la configuración terminal en la NI USB-6210 y comprobarse la diafonía cuando se prueben canales simultáneos.
 
 ### 2. En el Software Prototipo (`prototipo_gui_nidaqmx.py`)
 * **Adquisición por Polling vs Streaming Continuo por Hardware:**  
