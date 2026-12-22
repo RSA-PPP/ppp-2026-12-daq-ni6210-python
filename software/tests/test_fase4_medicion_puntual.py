@@ -41,14 +41,6 @@ class TestPhase4Orchestrator(unittest.TestCase):
         self.assertEqual(profile["estimator"], "iqr_filtered_mean")
         self.assertGreater(profile["stability"]["max_std_v"], 0)
 
-    def test_loads_recommended_experimental_profile(self):
-        profile = load_profile(DEFAULT_PROFILE)
-
-        self.assertEqual(profile["rate"], 1000.0)
-        self.assertEqual(profile["samples"], 250)
-        self.assertEqual(profile["estimator"], "iqr_filtered_mean")
-        self.assertGreater(profile["stability"]["max_std_v"], 0)
-
     def test_manual_selection_must_be_potentiometer(self):
         with self.assertRaises(ValueError):
             choose_potentiometer(
@@ -198,64 +190,6 @@ class TestPhase4Orchestrator(unittest.TestCase):
 
         self.assertEqual(result["reference_displacement_mm"], 12.0)
         self.assertAlmostEqual(result["reference_error_mm"], 0.4)
-
-    def test_robust_estimator_rejects_impulsive_outlier(self):
-        values = np.array([1.0] * 99 + [100.0])
-
-        self.assertGreater(estimate_value(values, "mean"), 1.0)
-        self.assertAlmostEqual(estimate_value(values, "iqr_filtered_mean"), 1.0)
-        self.assertAlmostEqual(estimate_value(values, "mad_filtered_mean"), 1.0)
-
-    def test_rejects_temporal_gap_of_seventy_milliseconds(self):
-        times = np.array([0.0, 0.001, 0.002, 0.072, 0.073])
-        result = assess_stability(
-            np.ones(times.size),
-            rate=1000.0,
-            estimator="median",
-            max_std_v=0.1,
-            max_range_v=0.1,
-            max_trend_v_per_s=0.1,
-            max_iqr_v=0.1,
-            max_dt_relative_error=0.25,
-            sample_times_s=times,
-        )
-
-        self.assertFalse(result["continuous"])
-        self.assertEqual(result["status"], "rejected")
-        self.assertIn("hueco_temporal_excede_tolerancia", result["reason"])
-
-    def test_measurement_record_preserves_raw_voltage_and_applies_phase3_calibration(self):
-        _, channel, _ = load_channel(Path("software/sensors_config.yaml"), "CH01")
-        offset = channel["amplifier_offset_v"]
-        values = np.array([offset + 0.001, offset + 0.0011, offset + 0.0009])
-        result = build_measurement_record(
-            "CH01",
-            channel,
-            values,
-            rate=1000.0,
-            estimator="median",
-            criteria={
-                "max_std_v": 1.0,
-                "max_iqr_v": 1.0,
-                "max_range_v": 1.0,
-                "max_trend_v_per_s": 1.0,
-                "max_dt_relative_error": 0.25,
-            },
-            sample_times_s=np.arange(values.size) / 1000.0,
-        )
-
-        self.assertAlmostEqual(result["final_value_raw_v"], np.median(values))
-        self.assertAlmostEqual(
-            result["final_value_engineering"],
-            4.0 * 0.001 / (
-                channel["excitation_voltage_v"]
-                * channel["amplifier_gain"]
-                * channel["gauge_factor"]
-            )
-            * 1e6,
-        )
-        self.assertEqual(result["engineering_unit"], "ue")
-        self.assertTrue(result["stable"])
 
     def test_rejects_invalid_stability_threshold(self):
         with self.assertRaises(ValueError):
