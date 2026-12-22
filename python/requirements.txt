@@ -12,8 +12,8 @@ pyarrow>=12.0.0
 
 # Visualización y Monitoreo en Tiempo Real
 matplotlib>=3.7.0
-pyqtgraph>=0.13.0
-PyQt5>=5.15.9
+pyqtgraph>=0.14.0,<0.15
+PySide6>=6.6
 
 # Configuración y Serialización
 PyYAML>=6.0
