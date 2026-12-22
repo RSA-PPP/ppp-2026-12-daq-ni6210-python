@@ -8,6 +8,7 @@ import numpy as np
 
 from python.scripts.fase4_medicion_puntual import (
     DEFAULT_PROFILE,
+    add_reference_comparison,
     acquire_data_engine_window,
     build_measurement_record,
     choose_potentiometer,
@@ -186,6 +187,17 @@ class TestPhase4Orchestrator(unittest.TestCase):
         )
         self.assertEqual(result["engineering_unit"], "ue")
         self.assertTrue(result["stable"])
+
+    def test_potentiometer_measurement_records_error_against_reference_mm(self):
+        record = {
+            "sensor_type": "potentiometer_displacement",
+            "final_value_engineering": 12.4,
+        }
+
+        result = add_reference_comparison(record, 12.0)
+
+        self.assertEqual(result["reference_displacement_mm"], 12.0)
+        self.assertAlmostEqual(result["reference_error_mm"], 0.4)
 
     def test_robust_estimator_rejects_impulsive_outlier(self):
         values = np.array([1.0] * 99 + [100.0])

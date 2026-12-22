@@ -93,6 +93,8 @@ RESULT_FIELDS = (
     "final_value_raw_v",
     "final_value_v",
     "final_value_engineering",
+    "reference_displacement_mm",
+    "reference_error_mm",
     "dispersion_std_v",
     "dispersion_iqr_v",
     "dispersion_std_engineering",
@@ -139,6 +141,12 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--samples-per-read", type=int, default=None)
     parser.add_argument("--read-timeout-s", type=float, default=None)
     parser.add_argument("--estimator", choices=ESTIMATORS, default=None)
+    parser.add_argument(
+        "--reference-displacement-mm",
+        type=float,
+        default=None,
+        help="Desplazamiento independiente de referencia para validar el potenciómetro.",
+    )
     parser.add_argument("--max-std-v", type=float, default=None)
     parser.add_argument("--max-range-v", type=float, default=None)
     parser.add_argument("--max-trend-v-per-s", type=float, default=None)
@@ -463,6 +471,25 @@ def build_measurement_record(
         "potentiometer_subject": "",
         "random_seed": "",
     }
+
+
+def add_reference_comparison(
+    result: dict[str, Any], reference_displacement_mm: float | None
+) -> dict[str, Any]:
+    if result["sensor_type"] != "potentiometer_displacement":
+        result["reference_displacement_mm"] = ""
+        result["reference_error_mm"] = ""
+    elif reference_displacement_mm is None:
+        result["reference_displacement_mm"] = ""
+        result["reference_error_mm"] = ""
+    else:
+        if not np.isfinite(reference_displacement_mm):
+            raise ValueError("El desplazamiento de referencia debe ser finito.")
+        result["reference_displacement_mm"] = float(reference_displacement_mm)
+        result["reference_error_mm"] = float(
+            result["final_value_engineering"] - reference_displacement_mm
+        )
+    return result
 
 
 def load_offline_records(
@@ -1250,6 +1277,12 @@ def run_live_measurement(
             sample_times_s=sample_times,
             dropped_samples=dropped_samples,
         )
+        result = add_reference_comparison(
+            result,
+            arguments.reference_displacement_mm
+            if channel_id == pot_channel
+            else None,
+        )
         result.update(
             {
                 "run_id": run_id,
@@ -1296,6 +1329,10 @@ def run_live_measurement(
 def main() -> int:
     arguments = parse_arguments()
     try:
+        if arguments.reference_displacement_mm is not None and not np.isfinite(
+            arguments.reference_displacement_mm
+        ):
+            raise ValueError("--reference-displacement-mm debe ser finito.")
         if arguments.mode == "analyze":
             summary = run_offline_analysis(
                 point_input=arguments.point_input,

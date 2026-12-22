@@ -13,12 +13,20 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import yaml
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_INPUT = PROJECT_ROOT / "data" / "raw_samples" / "potentiometer_calibration.csv"
 DEFAULT_CONFIG = PROJECT_ROOT / "software" / "sensors_config.yaml"
-DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "evidence" / "potentiometer_calibration_results.json"
+DEFAULT_EVIDENCE_DIR = PROJECT_ROOT / "data" / "evidence" / "fase5"
+DEFAULT_OUTPUT = DEFAULT_EVIDENCE_DIR / "potentiometer_calibration_results.json"
+DEFAULT_CSV_OUTPUT = DEFAULT_EVIDENCE_DIR / "potentiometer_calibration_summary.csv"
+DEFAULT_POINTS_OUTPUT = DEFAULT_EVIDENCE_DIR / "potentiometer_calibration_points.csv"
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -28,6 +36,9 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--csv-output", type=Path, default=DEFAULT_CSV_OUTPUT)
+    parser.add_argument("--points-output", type=Path, default=DEFAULT_POINTS_OUTPUT)
+    parser.add_argument("--plot-dir", type=Path, default=DEFAULT_EVIDENCE_DIR)
     parser.add_argument("--channel-id", help="Procesa solo este canal.")
     parser.add_argument(
         "--update-config",
@@ -73,6 +84,31 @@ def fit_channel(rows: pd.DataFrame, channel_id: str) -> dict[str, Any]:
                 abs(float(slope) * (float(up.mean()) - float(down.mean()))),
             )
     span = float(y.max() - y.min())
+    residuals = y - predicted
+    repeated_groups = []
+    for _, group in subset.groupby(["displacement_mm", "direction"]):
+        if len(group) < 2:
+            continue
+        estimated_positions = (
+            float(slope) * group["voltage_mean_v"].to_numpy(dtype=float)
+            + float(intercept)
+        )
+        repeated_groups.append(
+            {
+                "std_mm": float(np.std(estimated_positions, ddof=1)),
+                "range_mm": float(np.ptp(estimated_positions)),
+            }
+        )
+    repeatability_std_mm = (
+        max(group["std_mm"] for group in repeated_groups)
+        if repeated_groups
+        else None
+    )
+    repeatability_range_mm = (
+        max(group["range_mm"] for group in repeated_groups)
+        if repeated_groups
+        else None
+    )
     return {
         "channel_id": channel_id,
         "points": int(len(subset)),
@@ -83,12 +119,90 @@ def fit_channel(rows: pd.DataFrame, channel_id: str) -> dict[str, Any]:
         "hysteresis_percent_full_scale": float(
             100.0 * hysteresis_mm / span if span > 0 else 0.0
         ),
-        "max_absolute_residual_mm": float(np.max(np.abs(y - predicted))),
+        "max_absolute_residual_mm": float(np.max(np.abs(residuals))),
+        "nonlinearity_percent_full_scale": float(
+            100.0 * np.max(np.abs(residuals)) / span if span > 0 else 0.0
+        ),
+        "repeatability_groups": len(repeated_groups),
+        "repeatability_std_mm": repeatability_std_mm,
+        "repeatability_range_mm": repeatability_range_mm,
+        "repeatability_evaluated": bool(repeated_groups),
         "conforms": bool(
             r_squared >= 0.9995
             and (100.0 * hysteresis_mm / span if span > 0 else 0.0) < 0.5
         ),
     }
+
+
+def plot_channel(
+    rows: pd.DataFrame, result: dict[str, Any], output: Path
+) -> pd.DataFrame:
+    subset = rows[rows["channel_id"] == result["channel_id"]].copy()
+    voltage = subset["voltage_mean_v"].to_numpy(dtype=float)
+    displacement = subset["displacement_mm"].to_numpy(dtype=float)
+    fitted = result["slope_mm_per_v"] * voltage + result["intercept_mm"]
+    subset["fitted_displacement_mm"] = fitted
+    subset["residual_mm"] = displacement - fitted
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure, (axis, residual_axis) = plt.subplots(
+        2, 1, figsize=(9, 8), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
+    )
+    for direction, marker, color in (
+        ("up", "o", "tab:blue"),
+        ("down", "s", "tab:orange"),
+    ):
+        directional = subset[subset["direction"] == direction]
+        if directional.empty:
+            continue
+        x = directional["voltage_mean_v"].to_numpy(dtype=float)
+        y = directional["displacement_mm"].to_numpy(dtype=float)
+        xerr = (
+            pd.to_numeric(directional["voltage_std_v"], errors="coerce").to_numpy(
+                dtype=float
+            )
+            if "voltage_std_v" in directional
+            else None
+        )
+        axis.errorbar(
+            x,
+            y,
+            xerr=xerr,
+            fmt=marker,
+            color=color,
+            capsize=3,
+            label=f"Recorrido {direction}",
+        )
+        residual_axis.scatter(
+            x,
+            directional["residual_mm"].to_numpy(dtype=float),
+            marker=marker,
+            color=color,
+            label=direction,
+        )
+
+    x_fit = np.linspace(float(np.min(voltage)), float(np.max(voltage)), 200)
+    axis.plot(
+        x_fit,
+        result["slope_mm_per_v"] * x_fit + result["intercept_mm"],
+        color="black",
+        label="Ajuste lineal",
+    )
+    axis.set_title(
+        f"{result['channel_id']}: k={result['slope_mm_per_v']:.6g} mm/V, "
+        f"R²={result['r_squared']:.6f}"
+    )
+    axis.set_ylabel("Desplazamiento de referencia (mm)")
+    axis.grid(True, alpha=0.3)
+    axis.legend()
+    residual_axis.axhline(0.0, color="black", linewidth=0.8)
+    residual_axis.set_xlabel("Voltaje medio (V)")
+    residual_axis.set_ylabel("Residuo (mm)")
+    residual_axis.grid(True, alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(output, dpi=300)
+    plt.close(figure)
+    return subset
 
 
 def update_config(config_path: Path, results: list[dict[str, Any]]) -> Path:
@@ -123,15 +237,49 @@ def main() -> int:
         )
         results = [fit_channel(frame, channel_id) for channel_id in channel_ids]
         arguments.output.parent.mkdir(parents=True, exist_ok=True)
+        arguments.csv_output.parent.mkdir(parents=True, exist_ok=True)
+        arguments.points_output.parent.mkdir(parents=True, exist_ok=True)
+        arguments.plot_dir.mkdir(parents=True, exist_ok=True)
+        point_frames = []
+        for result in results:
+            point_frames.append(
+                plot_channel(
+                    frame,
+                    result,
+                    arguments.plot_dir
+                    / f"{result['channel_id'].lower()}_calibracion.png",
+                )
+            )
+        pd.DataFrame(results).to_csv(arguments.csv_output, index=False)
+        pd.concat(point_frames, ignore_index=True).to_csv(
+            arguments.points_output, index=False
+        )
         report = {
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-            "criteria": {"r_squared_min": 0.9995, "hysteresis_percent_max": 0.5},
+            "criteria": {
+                "r_squared_min": 0.9995,
+                "hysteresis_percent_max": 0.5,
+                "repeatability": (
+                    "Se reporta solo cuando existen mediciones repetidas en la misma "
+                    "posicion y sentido; no se aplica umbral automatico."
+                ),
+            },
             "results": results,
         }
         arguments.output.write_text(
             json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
         )
         if arguments.update_config:
+            rejected = [
+                result["channel_id"]
+                for result in results
+                if not result["conforms"]
+            ]
+            if rejected:
+                raise ValueError(
+                    "No se actualizo la configuracion: canales no conformes: "
+                    + ", ".join(rejected)
+                )
             backup = update_config(arguments.config, results)
             print(f"Configuracion actualizada. Respaldo: {backup}")
         for result in results:
