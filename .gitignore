@@ -42,6 +42,15 @@ data/raw_samples/*
 data/raw_samples/fase3_*/*.csv
 data/raw_samples/fase4_estabilidad_temporal/*.csv
 
+# CSV crudos de las Fases 5 y 6 (8 MB a 450 MB): solo se versionan los resumenes ligeros.
+data/evidence/fase5/*.csv
+data/evidence/fase6/*.csv
+!data/evidence/fase5/*_resumen*.csv
+!data/evidence/fase6/*_resumen*.csv
+
+# Sesiones locales creadas por la interfaz grafica
+secuencias_calibracion/
+
 # === IDEs y Editores ===
 .vscode/
 .idea/
