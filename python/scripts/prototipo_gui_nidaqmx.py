@@ -1,3 +1,10 @@
+"""PROTOTIPO HEREDADO: banco de pruebas de las Fases 1 y 6, sin mantenimiento.
+
+La interfaz vigente es ``software/gui`` y se abre con ``iniciar_gui.bat`` o con
+``python python/scripts/lanzar_gui.py``. Este script se conserva como referencia y
+no comparte código con ella.
+"""
+
 import sys
 from typing import List, Tuple
 from collections import deque
