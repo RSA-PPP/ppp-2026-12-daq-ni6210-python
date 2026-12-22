@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QMessageBox,
     QPushButton,
+    QStyledItemDelegate,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
@@ -36,6 +37,15 @@ COLUMNAS = [
 ]
 FORMATO_COMPATIBLE = "Compatible"
 FORMATO_HEREDADO = "Heredado (solo consulta)"
+
+
+class CeldaHolgada(QStyledItemDelegate):
+    """El estilo de Windows 11 recorta el texto si la columna mide justo su contenido."""
+
+    def sizeHint(self, opcion, indice):
+        tamano = super().sizeHint(opcion, indice)
+        tamano.setWidth(tamano.width() + 14)
+        return tamano
 
 
 class HistorialMixin:
@@ -72,6 +82,7 @@ class HistorialMixin:
         tabla.setHorizontalHeaderLabels(COLUMNAS)
         cabecera = tabla.horizontalHeader()
         cabecera.setSectionResizeMode(QHeaderView.ResizeToContents)
+        tabla.setItemDelegate(CeldaHolgada(tabla))
         cabecera.setStretchLastSection(True)
         tabla.setAlternatingRowColors(True)
         tabla.setEditTriggers(QTableWidget.NoEditTriggers)
