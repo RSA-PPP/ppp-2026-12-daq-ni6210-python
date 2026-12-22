@@ -1,0 +1,473 @@
+\documentclass[a4paper, 12pt]{article}
+
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subfig}
+\setlength{\marginparwidth}{2cm}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{tabularx} % 
+\usepackage{comment}
+\usepackage{multirow}
+
+\usepackage{indentfirst}
+\usepackage{verbatim}
+\usepackage{textcomp}
+\usepackage{gensymb}
+
+\usepackage{relsize}
+
+\usepackage{lipsum}% http://ctan.org/pkg/lipsum
+\usepackage{xcolor}% http://ctan.org/pkg/xcolor
+\usepackage{xparse}% http://ctan.org/pkg/xparse
+\usepackage{float}
+
+\NewDocumentCommand{\myrule}{O{1pt} O{2pt} O{black}}{%
+  \par\nobreak % don't break a page here
+  \kern\the\prevdepth % don't take into account the depth of the preceding line
+  \kern#2 % space before the rule
+  {\color{#3}\hrule height #1 width\hsize} % the rule
+  \kern#2 % space after the rule
+  \nointerlineskip % no additional space after the rule
+}
+\usepackage[section]{placeins}
+
+% \usepackage{booktabs}  % Para mejorar la estética de las tablas
+\usepackage{caption}   % Para personalizar títulos de tablas
+\usepackage{siunitx}   % Para alinear números y unidades
+
+\usepackage{booktabs}
+\usepackage{colortbl}%
+   \newcommand{\myrowcolour}{\rowcolor[gray]{0.925}}
+   
+\usepackage[obeyspaces]{url}
+\usepackage{etoolbox}
+\usepackage[colorlinks,citecolor=black,urlcolor=blue,bookmarks=false,hypertexnames=true]{hyperref} 
+
+\usepackage{geometry}
+\geometry{
+	paper=a4paper, % Change to letterpaper for US letter
+	inner=3cm, % Inner margin
+	outer=3cm, % Outer margin
+	bindingoffset=.5cm, % Binding offset
+	top=2cm, % Top margin
+	bottom=2cm, % Bottom margin
+	%showframe, % Uncomment to show how the type block is set on the page
+}
+
+% \documentclass{standalone}
+\usepackage{tikz}
+\usetikzlibrary{matrix,calc}
+\usepackage{listings}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\spanishdecimal{.}
+
+% \imagen[opciones]{ruta}: inserta la imagen o, solo si falta el archivo, un recuadro con su ruta.
+\newcommand{\imagen}[2][width=\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{%
+    \fbox{\parbox[c][3cm][c]{0.7\linewidth}{\centering\small Imagen pendiente:\\ \path{#2}}}}}
+\newcommand{\evid}{../../../data/evidence}
+\newcommand{\capt}{../../../docs/manual/figuras}
+
+\begin{document}
+
+%************************************TITLE PAGE**************************************%
+\begin{titlepage}
+\begin{center}
+\textbf{\LARGE Universidad Estatal de Cuenca}\\[0.5cm] 
+\textbf{\large Facultad de Ingeniería}\\[0.2cm]
+\vspace{20pt} \imagen[width=0.5\textwidth]{logo-univ.png}\\[1cm] \par \vspace{20pt} 
+\textbf{\Large Ingeniería en Telecomunicaciones}\\
+\vspace{15pt} \myrule[1pt][7pt]
+{\LARGE\bfseries Informe Técnico de Prácticas Preprofesionales\par}
+\vspace{15pt}
+\textbf{\large Desarrollo y caracterización de un sistema de adquisición para medición de
+deformaciones y desplazamientos con NI USB-6210 y Python}\\
+\myrule[1pt][7pt]
+\vspace{25pt}
+\textbf{\large Estudiante:}\\
+Christopher Carchipulla\\
+\vspace{45pt}
+\textbf{\large Profesor}\\[0.2cm]
+\Large Ing. Milton Muñoz\\[0.1cm]
+\end{center}
+\par
+\vfill
+\end{titlepage}
+
+
+%************************************TABLE OF CONTENTS**************************************%
+
+ %Sumário
+ \newpage
+ \tableofcontents
+ \thispagestyle{empty}
+ %End Sumário
+
+
+\newpage
+
+\section{Introducción}
+El presente informe documenta el desarrollo y la caracterización de un sistema de adquisición de datos para instrumentación geotécnica, realizado en la Red Sísmica del Austro (RSA). El sistema utiliza una tarjeta National Instruments NI USB-6210 y software desarrollado en Python. La configuración contempla dos entradas diferenciales y doce canales potenciométricos de desplazamiento en configuración single-ended. El informe cubre las siete fases del plan de trabajo: desde la revisión del hardware hasta los ensayos en prensa y en varillas, la interfaz gráfica y el manual de usuario. También indica qué resultados quedan pendientes de un patrón de referencia o de evidencia adicional.
+
+\section{Objetivos}
+
+\subsection{Objetivo General}
+Desarrollar, caracterizar y validar experimentalmente un sistema de adquisición en Python basado en la NI USB-6210 para la medición de deformaciones y desplazamientos mediante puentes de Wheatstone y transductores analógicos, orientado principalmente a bancos de ensayo estructural y complementariamente a mediciones de campo.
+
+\subsection{Objetivos Específicos}
+\begin{enumerate}
+    \item Revisar y documentar el hardware de acondicionamiento, la asignación física de canales y la configuración diferencial/single-ended utilizada.
+    \item Calcular la ganancia nominal de los amplificadores INA114AP y caracterizar experimentalmente la ganancia efectiva y la constante de transducción de los canales de deformación.
+    \item Desarrollar una arquitectura modular en Python con configuración externa de canales, parámetros de adquisición y constantes de calibración.
+    \item Diseñar y evaluar un procedimiento de medición puntual basado en ventanas de muestras, comparando estadísticamente métodos de estimación y rechazo de valores atípicos.
+    \item Implementar un modo configurable de registro temporal para ensayos que requieran observar la evolución de la señal.
+    \item Caracterizar por software los límites operativos, saturación, desconexiones y condiciones anómalas de cada tipo de canal.
+    \item Validar el sistema mediante ensayos controlados de deformación y desplazamiento, documentando repetibilidad, linealidad, estabilidad y criterios de uso.
+\end{enumerate}
+
+\section{Descripción del Proyecto}
+\subsection{Contexto del sistema}
+Se dispone de una tarjeta de acondicionamiento analógico destinada a trabajar conjuntamente con una tarjeta de adquisición National Instruments NI USB-6210. La configuración utilizada comprende dos entradas diferenciales y doce canales potenciométricos en modo single-ended. La entrada \texttt{ai0} observa la tensión de excitación del puente y \texttt{ai1} recibe la señal amplificada por el INA114AP. En los ensayos de la Fase 6, el potenciómetro de desplazamiento se conectó a \texttt{ai15}.
+
+El propósito principal del sistema es su utilización en bancos de ensayo de estructuras y sistemas experimentales en los que sea necesario medir deformaciones y desplazamientos. Su arquitectura también permite aplicaciones de campo, por ejemplo, mediciones puntuales de apertura o evolución de grietas en edificaciones y otras estructuras, siempre que los transductores empleados sean compatibles con los rangos eléctricos del acondicionamiento y de la NI USB-6210.
+
+La NI USB-6210 proporciona la interfaz de adquisición y digitalización. El software en Python gestiona la configuración de canales, adquisición, tratamiento estadístico de las muestras, conversión a unidades de ingeniería, calibración, diagnóstico y almacenamiento de resultados. La Fase 6 incluyó además ensayos con un transductor de presión manométrica en una prensa hidráulica y con un potenciómetro lineal en la deformación de varillas.
+
+\section{Metodología de trabajo}
+El desarrollo del proyecto se rige por un enfoque ágil e incremental dividido en 7 fases técnicas. Se emplea control de versiones estricto mediante Git y GitHub, implementando «commits atómicos» para garantizar la trazabilidad de cada cambio lógico en la arquitectura. Todo el desarrollo de software se ejecuta de forma aislada dentro de un entorno virtual de Python (\texttt{.venv}), aplicando principios de Responsabilidad Única (SRP) e inyección de dependencias para facilitar las pruebas unitarias sin hardware.
+
+\section{Desarrollo de las actividades}
+
+\subsection{Fase 1: Revisión del hardware, mapeo de canales y entorno NI-DAQmx} 
+El proceso inició con la inspección del hardware y la fuente de alimentación primaria (conversor AC-DC de 110VAC a 12VDC).
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.25\linewidth]{fotos/fuente12v.jpeg}
+    \caption{Fuente de AC-DC / 110-12V}
+    \label{fig:fuente12v}
+\end{figure}
+
+La fuente de la tarjeta analógica cuenta con dos puertos P1 y P2. Se procedió a contrastar los valores teóricos esperados con las mediciones reales en banco, obteniendo los resultados detallados en la Tabla \ref{tab:voltajes_fuente}:
+
+\begin{table}[H]
+\centering
+\caption{Medición de voltajes en los puertos P1 y P2 de la tarjeta analógica}
+\label{tab:voltajes_fuente}
+\begin{tabular}{@{}lcc|lcc@{}}
+\toprule
+\multicolumn{3}{c|}{\textbf{Puerto P2}} & \multicolumn{3}{c}{\textbf{Puerto P1}} \\ 
+\textbf{Pin} & \textbf{Nominal} & \textbf{Medido [V]} & \textbf{Pin} & \textbf{Nominal} & \textbf{Medido [V]} \\ \midrule
+\myrowcolour
++12V & +12.0 V & 11.756 & GND & 0.0 V & 0.000 \\
+-12V & -12.0 V & -11.580 & +5V SW & +5.0 V & \textit{N/A} \\
+\myrowcolour
+GND  & 0.0 V   & 0.000  & +5V    & +5.0 V & 4.976 \\
++8V  & +8.0 V  & 7.966  & +3.3V  & +3.3 V & 3.296 \\
+\myrowcolour
+-8V  & -8.0 V  & -8.061 & GND    & 0.0 V  & 0.000 \\
+     &         &        & +2.5V  & +2.5 V & \textit{N/A} \\
+\myrowcolour
+     &         &        & -2.5V  & -2.5 V & \textit{N/A} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.5\linewidth]{fotos/Fuente_1_1.png}
+    \caption{Fuente de la tarjeta analógica}
+    \label{fig:Fuente_analog}
+\end{figure}
+
+
+Posteriormente, se elaboró el script \texttt{diagnostico\_daq.py}, el cual interactúa con la API de NI-DAQmx para la identificación programática de los recursos. El script detectó exitosamente el dispositivo asignado como \texttt{Dev1}, reportando la disponibilidad de 16 canales analógicos (\texttt{ai0} a \texttt{ai15}).
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=1\linewidth]{NI_USB_6210.png}
+    \caption{NI-USB 6210 Pinout}
+    \label{fig:pinout}
+\end{figure}
+
+Durante la inspección de la tarjeta de acondicionamiento (Figura \ref{fig:acondicionamiento}), se constató la ausencia de resistencias $R_G$ montadas en la placa. En esa condición, la ganancia nominal del INA114AP es unitaria; para los ensayos posteriores con ganancias mayores, fue necesario configurar la resistencia de ganancia correspondiente. La salida también presenta un offset que debe considerarse durante la caracterización del canal.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.25\linewidth]{fotos/acondicionamiento_1_1.jpeg}
+    \caption{Tarjeta de acondicionamiento}
+    \label{fig:acondicionamiento}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.75\linewidth]{fotos/tarjeta_analogica_1_1.png}
+    \caption{PinOut de la tarjeta analógica}
+    \label{fig_pinout_target}
+\end{figure}
+
+\subsubsection*{Resultado de la revisión inicial}
+La revisión permitió documentar los niveles disponibles en los conectores de alimentación, la asignación de los canales de adquisición y la condición inicial de la tarjeta de acondicionamiento. La caracterización de la respuesta de los canales y de los transductores se desarrolló en las fases experimentales posteriores.
+
+\subsection{Fase 2: Arquitectura de software y configuración externa}
+Para superar las limitaciones del prototipo anterior —el cual dependía de configuraciones rígidas (hardcoded) en el código fuente— se diseñó una arquitectura modular orientada a objetos.
+
+Cabe destacar una decisión arquitectónica y metodológica fundamental tomada durante esta fase. Aunque el documento base original (PDF) sugería la implementación del almacenamiento de datos brutos y modos de medición puntual en esta etapa, se adoptó la reestructuración técnica definida en el repositorio del proyecto (\texttt{planificacion.md}). Esta prioriza la consolidación del motor de adquisición orientado a objetos y la validación concurrente, delegando la persistencia y la medición puntual a las Fases 4 y 5 para asegurar que dichas funciones se apoyen sobre una base ininterrumpida y libre de bloqueos.
+
+La arquitectura implementada incluye:
+\begin{itemize}
+    \item \textbf{Archivo de Configuración Desacoplado (\texttt{sensors\_config.yaml}):} Se configuraron catorce entradas utilizadas de las dieciséis disponibles en la DAQ: dos diferenciales y doce single-ended (\texttt{RSE}) para potenciómetros, con sus rangos y parámetros de calibración.
+    \item \textbf{Modelo \texttt{Channel} y \texttt{ConfigLoader}:} Se implementaron clases de validación para garantizar la integridad de los datos. El modelo bloquea la ejecución si detecta parámetros inválidos (ej. un voltaje mínimo mayor al máximo), actuando como barrera de protección para el hardware.
+    \item \textbf{Motor de Adquisición (\texttt{DeviceManager} y \texttt{DataEngine}):} Se eliminó el \textit{polling} ineficiente basado en \texttt{QTimer}. En su lugar, el \texttt{DeviceManager} configura dinámicamente la tarea multicanal delegando la lectura al \texttt{DataEngine}, el cual opera en un hilo secundario asíncrono y deposita las muestras en un búfer circular seguro contra hilos (\texttt{CircularSampleBuffer}).
+\end{itemize}
+
+\subsection{Fase 3: Caracterización del canal de deformación}
+\subsubsection{Procedimiento}
+La caracterización se realizó mediante ensayos eléctricos controlados, variando la señal aplicada y la ganancia nominal del acondicionador. Las capturas se analizaron en ventanas de tiempo seleccionadas para estimar la ganancia efectiva, el offset y la linealidad de la respuesta. Se conservaron los datos de adquisición y se generaron resúmenes y gráficas para comparar los ensayos.
+
+En un primer barrido se evaluaron distintos valores nominales de ganancia con una señal de entrada cercana a $500\,\mu\text{V}$. Posteriormente, se caracterizó el ajuste nominal de $G=251$ en un intervalo de entrada de $500$ a $1000\,\mu\text{V}$, con frecuencia de muestreo de $1000\,\text{Hz}$ y ventanas de análisis de $40\,\text{s}$.
+
+\subsubsection{Resultados de caracterización}
+Para el ajuste nominal de $G=251$, el análisis de 22 capturas reportó una ganancia efectiva de $266.56$, equivalente a un error relativo de $6.20\%$ respecto del valor nominal. El offset estimado fue de $-34.96\,\text{mV}$, el coeficiente de determinación de la regresión fue $R^2=0.9995$ y la no linealidad máxima, expresada como porcentaje del rango de salida medido, fue de $1.62\%$. El análisis reportó además una desviación RMS media de aproximadamente $66.8\,\text{mV}$ en la señal de salida; este valor se conserva como estadística de las capturas analizadas y no como una especificación del amplificador.
+
+La relación eléctrica obtenida para este ajuste se expresa como:
+\[
+V_{\mathrm{salida}} \approx 266.56\,V_{\mathrm{entrada}} - 0.03496\ \mathrm{V}.
+\]
+Estos resultados caracterizan la respuesta eléctrica del canal en las condiciones ensayadas. No se interpretan por sí solos como una calibración mecánica completa de deformación de una estructura.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.82\linewidth]{../../../data/evidence/fase3/exp4_barrido_voltaje_251g.png}
+    \caption{Barrido de voltaje para el canal con ganancia nominal $G=251$.}
+    \label{fig:fase3_barrido_251}
+\end{figure}
+
+\subsubsection{Ensayos preliminares de deriva}
+En las primeras capturas prolongadas, con fuentes de estabilidad limitada, se estimó una pendiente de deriva de aproximadamente $92\,\mu\text{V}/\text{min}$. Después de sustituir las fuentes, en una captura continua de 8 horas se reportó una deriva con magnitud inferior a $0.5\,\mu\text{V}/\text{min}$.
+
+Este último valor es una \textbf{observación experimental reportada}: el archivo CSV de la captura todavía no se ha incorporado al repositorio, por lo que el cálculo no se pudo repetir para este informe y se adjuntará posteriormente. La hoja de datos del INA114 informa una deriva de offset típica de $0.3\,\mu\text{V}/^\circ\text{C}$ y un ruido de $0.4\,\mu\text{V}_{\mathrm{pp}}$ bajo las condiciones indicadas por el fabricante\footnote{Texas Instruments, \textit{INA114 Precision Instrumentation Amplifier}, hoja de datos: \url{https://www.ti.com/lit/ds/symlink/ina114.pdf}.}. Estas especificaciones sirven como referencia del componente, pero no son directamente equivalentes a una pendiente de deriva del sistema en $\mu\text{V}/\text{min}$.
+
+\subsection{Fase 4: Medición puntual}
+\subsubsection{Procedimiento implementado}
+Se desarrolló un flujo de medición puntual que adquiere una ventana configurable de muestras y la resume en un solo valor. El procedimiento permite seleccionar canal, frecuencia de muestreo, número de muestras, estimador y límites de estabilidad. El programa conserva los datos crudos y registra, junto al resultado, el estimador, la dispersión, el número de muestras y el estado de estabilidad. Admite capturas en vivo y archivos existentes.
+
+\subsubsection{Selección del estimador y de la ventana}
+Se compararon la media, la mediana, la media recortada, la moda y los filtros por rango intercuartílico (IQR) y por desviación absoluta mediana (MAD). Se seleccionó la media con filtro IQR (\texttt{iqr\_filtered\_mean}) sobre $N=250$ muestras a $1000\,\text{Hz}$, es decir, una ventana de $0.25\,\text{s}$. Con esa ventana, la mediana del error estándar fue de $963\,\mu\text{V}$, por debajo del objetivo de $1\,\text{mV}$.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.92\linewidth]{\evid/fase4/fase4_comparativa_estimadores.png}
+    \caption{Comparación de estimadores para la medición puntual.}
+    \label{fig:fase4_estimadores}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Límites iniciales para aceptar una lectura puntual}
+\label{tab:limites_fase4}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Criterio} & \textbf{Límite} \\ \midrule
+Desviación estándar & $\leq 0.0582\,\text{V}$ \\
+Rango intercuartílico & $\leq 0.0548\,\text{V}$ \\
+Rango total & $\leq 0.339\,\text{V}$ \\
+Tendencia & $\leq 0.0406\,\text{V/s}$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Alcance de la validación}
+Los límites de la Tabla \ref{tab:limites_fase4} provienen de una sola captura continua, obtenida con una fuente ruidosa. Sirven como configuración inicial del programa, pero no son límites metrológicos: deben confirmarse con más sesiones y una fuente estable.
+
+\subsection{Fase 5: Canales de desplazamiento}
+\subsubsection{Captura multicanal}
+Se registraron simultáneamente los doce canales RSE y los dos diferenciales durante $1422\,\text{s}$ a $1000\,\text{Hz}$. La captura contiene $1\,422\,450$ muestras por canal, sin saltos en el índice.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase5/fase5_potenciometros_timeline.png}
+    \caption{Registro de los canales potenciométricos durante la captura de la Fase 5.}
+    \label{fig:fase5_timeline}
+\end{figure}
+
+\subsubsection{Limitación de la PCB prototipo}
+Cuatro rutas de la tarjeta de acondicionamiento prototipo no funcionan: POT1 (\texttt{ai2}), POT3 (\texttt{ai3}), POT8 (\texttt{ai13}) y POT9 (\texttt{ai6}). Se sospecha de soldaduras o pistas abiertas, aunque la causa no se ha confirmado. La limitación se atribuye a la PCB y no a la NI USB-6210.
+
+\subsubsection{Estado de la calibración}
+No se dispuso de un patrón de desplazamiento independiente, por lo que no hay coeficientes mm/V aprobados y los resultados se expresan en voltios. La fase tiene, por tanto, un \textbf{cierre parcial}. Esto no impidió realizar la Fase 6, que utilizó canales funcionales (\texttt{ai0}, \texttt{ai1} y \texttt{ai15}). Como los archivos conservan el voltaje crudo, una calibración posterior podrá aplicarse a los registros existentes si se mantienen el mismo sensor, montaje y alimentación.
+
+\subsection{Fase 6: Registro temporal, interfaz y ensayos reales}
+\subsubsection{Interfaz gráfica}
+Se desarrolló una interfaz en PySide6 y PyQtGraph con seis pestañas: monitoreo y grabación, osciloscopio, osciloscopio ratiométrico, calibración contra patrón, historial y configuración. La adquisición y la escritura del CSV se ejecutan en hilos separados de la ventana. Los voltajes se guardan sin filtrar, y la carpeta de cada sesión se crea solo al grabar o guardar por primera vez.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\capt/p1_ajuste_ratio.png}
+    \caption{Pestaña de monitoreo durante una grabación con señales simuladas.}
+    \label{fig:gui_p1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\capt/p2_osciloscopio_csv.png}
+    \caption{Osciloscopio con el registro real del ensayo \texttt{test3}.}
+    \label{fig:gui_p2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\capt/p6_configuracion.png}
+    \caption{Pestaña de configuración: modo y rango de cada canal.}
+    \label{fig:gui_p6}
+\end{figure}
+
+El programa comprueba el límite agregado de $250\,\text{kS/s}$ de la tarjeta y los rangos válidos de cada modo antes de adquirir. Las seis pestañas se describen en el manual de usuario.
+
+\subsubsection{Ensayos en prensa con el transductor Honeywell Sensotec}
+Se utilizó un transductor de presión manométrica Honeywell Sensotec, modelo 90002143 / 060-H109-03, número de serie 1011318R, instalado en una prensa hidráulica de capacidad nominal de 100 toneladas. Su fondo de escala es de $1500\,\text{PSIG}$ (aproximadamente $103.42\,\text{bar}$), con excitación nominal de $10\,\text{VDC}$ y sensibilidad nominal de $3\,\text{mV/V}$. En los registros, la excitación medida fue de aproximadamente $7.96\,\text{V}$.
+
+En una comprobación previa, sin circulación de aceite por el sensor, se aplicó una carga de aproximadamente $50\,\text{kgf}$ en la base y se observó una variación negativa de la señal, compatible con una inversión de polaridad. Es una observación cualitativa.
+
+Después se obtuvieron dos registros a $1000\,\text{Hz}$, de $848.3\,\text{s}$ y $275.9\,\text{s}$ (Figura \ref{fig:fase6_prensa}). Con la excitación estable, la señal amplificada varió entre $-0.056$ y $0.182\,\text{V}$. En el primero, la excitación se encendió hacia los $10\,\text{s}$ y se interrumpió brevemente hacia los $186\,\text{s}$; esos transitorios no corresponden a cambios de presión.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase6/fase6_prensa_honeywell.png}
+    \caption{Señal amplificada del transductor durante los dos ensayos en prensa.}
+    \label{fig:fase6_prensa}
+\end{figure}
+
+No se registró una lectura simultánea de un manómetro o patrón. Por ello, los datos muestran la respuesta del sistema, pero no permiten obtener una curva de calibración ni reportar valores de presión o carga.
+
+\subsubsection{Deformación de varillas con potenciómetro OMEGA}
+Se ensayaron dos varillas de distinto diámetro y se registraron a la vez la señal del puente y un potenciómetro lineal OMEGA LDI-119-200-A0110A, alimentado a $5\,\text{V}$. Un registro previo, \texttt{CERO}, se usó para revisar las señales. La correspondencia entre cada ensayo y el diámetro de su varilla no consta en los archivos y debe completarse.
+
+\begin{table}[H]
+\centering
+\caption{Resultados de los ensayos de varilla (medias de $0.1\,\text{s}$)}
+\label{tab:varillas}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Magnitud} & \textbf{test3} & \textbf{test5} \\ \midrule
+Duración & $134.6\,\text{s}$ & $260.65\,\text{s}$ \\
+Excursión máxima del puente & $-254.9\,\text{mV}$ & $-373.2\,\text{mV}$ \\
+Instante de la excursión máxima & $113.15\,\text{s}$ & $166.25\,\text{s}$ \\
+Variación del potenciómetro & $-0.740\,\text{V}$ & $-1.446\,\text{V}$ \\
+Liberación súbita & $128.9\,\text{s}$ & $184.8\,\text{s}$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase6/fase6_varilla_test3.png}
+    \caption{Ensayo \texttt{test3}: varilla sin desvío del potenciómetro.}
+    \label{fig:fase6_test3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase6/fase6_varilla_test5.png}
+    \caption{Ensayo \texttt{test5}, con el tramo en que se desvió el potenciómetro.}
+    \label{fig:fase6_test5}
+\end{figure}
+
+En \texttt{test5}, el potenciómetro se desvió entre los $88.7$ y los $110.8\,\text{s}$ y después retomó su trayectoria. Ese tramo no debe usarse para relacionar desplazamiento y deformación. La Figura \ref{fig:fase6_varillas} compara ambas señales en los dos ensayos.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase6/fase6_varillas_puente_vs_potenciometro.png}
+    \caption{Señal del puente frente a la del potenciómetro en los dos ensayos de varilla.}
+    \label{fig:fase6_varillas}
+\end{figure}
+
+\subsubsection{Compensación de fase de $180^\circ$}
+La división entre la señal amplificada y la excitación reduce el efecto de las variaciones lentas de la fuente. Si el rizado de la excitación aparece invertido en la señal, la división directa lo refuerza. La compensación invierte solo la componente alterna de una de las señales y conserva su valor medio.
+
+\begin{table}[H]
+\centering
+\caption{Ruido RMS del cociente \texttt{ai1/ai0}, en $\mu\text{V/V}$}
+\label{tab:compensacion}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Registro} & \textbf{División directa} & \textbf{Compensada $180^\circ$} \\ \midrule
+Prensa, registro 1 & 648.96 & 648.95 \\
+Prensa, registro 2 & 618.59 & 618.60 \\
+\texttt{CERO} & 944.16 & 944.18 \\
+\texttt{test3} & 926.49 & 926.30 \\
+\texttt{test5} & 929.87 & 929.69 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+En los registros disponibles, la compensación no redujo el ruido: el cambio fue inferior al $0.03\%$ (Tabla \ref{tab:compensacion}). La causa es que la excitación casi no tiene rizado: su componente de $60\,\text{Hz}$ es de $0.005$ a $0.009\,\text{mV}$, mientras que la de la señal amplificada es de $4.3$ a $8.9\,\text{mV}$. No hay correlación apreciable entre ambas, de modo que el ruido de $60\,\text{Hz}$ no proviene de la excitación medida. En la simulación de la interfaz, donde el rizado sí está en contrafase, el ruido baja de aproximadamente $20.5$ a $3.0\,\text{mV/V}$; esto comprueba el algoritmo, no una mejora en el montaje real.
+
+\begin{figure}[H]
+    \centering
+    \imagen[width=0.95\linewidth]{\evid/fase6/fase6_estabilidad_ratio.png}
+    \caption{Estabilidad del cociente con división directa y compensada.}
+    \label{fig:fase6_ratio}
+\end{figure}
+
+\subsection{Fase 7: Documentación y transferencia}
+Se elaboró un manual de usuario en Markdown y PDF que cubre la instalación, la conexión de los canales, las seis pestañas, los formatos de archivo y la solución de problemas. El repositorio incluye un instalador del entorno (\texttt{instalar\_entorno.ps1}), un lanzador (\texttt{iniciar\_gui.bat}) y 96 pruebas automáticas. La instalación se comprobó desde cero en una copia limpia del repositorio, en el mismo equipo de desarrollo; falta repetirla en otro ordenador.
+
+Los CSV crudos no se publican por su tamaño. Se conservan localmente y el repositorio contiene sus gráficas, resúmenes y métricas.
+
+\section{Resultados y estado de cumplimiento}
+\begin{table}[H]
+\centering
+\caption{Síntesis de resultados y estado por fase}
+\label{tab:estado_fases}
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{3cm}@{}}
+\toprule
+\textbf{Fase} & \textbf{Resultado documentado} & \textbf{Estado} \\ \midrule
+\myrowcolour
+1 & Inspección inicial, medición de niveles de alimentación, mapeo físico y diagnóstico de la NI USB-6210. & Completada \\
+2 & Arquitectura modular, configuración externa y motor de adquisición; ensayo de estrés reportado de una hora a 100 Hz con cero desbordamientos. & Completada \\
+\myrowcolour
+3 & Caracterización eléctrica del canal a $G=251$: ganancia efectiva 266.56, offset $-34.96\,\text{mV}$, $R^2=0.9995$ y no linealidad de $1.62\%$. Deriva de 8 h reportada, con CSV pendiente. & Completada \\
+4 & Medición puntual con media filtrada por IQR y $N=250$ a $1000\,\text{Hz}$; límites iniciales de estabilidad. & Completada; límites por confirmar \\
+\myrowcolour
+5 & Captura de 14 canales durante $1422\,\text{s}$; cuatro rutas de la PCB no funcionan y no hay coeficientes mm/V. & Cierre parcial \\
+6 & Ensayos en prensa y en dos varillas, compensación de $180^\circ$ e interfaz de seis pestañas. & Completada; CSV de 8 h pendiente \\
+\myrowcolour
+7 & Manual de usuario, repositorio reproducible e informe técnico. & En revisión \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Análisis y discusión}
+La revisión del hardware y la detección de los recursos de la NI USB-6210 establecieron la base para el desarrollo del software. La separación entre configuración, gestión del dispositivo y adquisición permite ajustar los canales sin modificar la lógica central. En el ensayo de estrés reportado para la Fase 2, el motor mantuvo la adquisición durante una hora a $100\,\text{Hz}$ sin desbordamientos registrados.
+
+La caracterización del canal con ganancia nominal de 251 mostró una respuesta lineal en el rango ensayado, junto con una ganancia efectiva superior a la nominal, un offset distinto de cero y una no linealidad cuantificable. Por ello, el valor de ganancia nominal no debe emplearse como sustituto de la caracterización experimental del conjunto. Asimismo, la pendiente de deriva expresada en $\mu\text{V}/\text{min}$ describe el comportamiento del montaje completo bajo sus condiciones de prueba; no puede compararse de forma directa con la deriva térmica de offset del INA114, que se expresa en $\mu\text{V}/^\circ\text{C}$.
+
+La medición puntual y la captura multicanal funcionan, pero su validez metrológica es limitada. Los límites de estabilidad de la Fase 4 dependen de una sola captura con una fuente ruidosa. En la Fase 5, la falta de un patrón y las cuatro rutas no funcionales de la PCB impiden expresar los potenciómetros en milímetros.
+
+Los ensayos de varilla muestran que el sistema registra de forma continua la deformación, el desplazamiento y la liberación súbita. La excursión del puente fue mayor en \texttt{test5} que en \texttt{test3}, pero no puede atribuirse al diámetro mientras no se documente qué varilla se usó en cada ensayo. El desvío del potenciómetro en \texttt{test5} muestra además la importancia de fijar bien el sensor y de anotar los eventos del ensayo.
+
+La compensación de $180^\circ$ no aportó una mejora en los registros reales. El resultado orienta el trabajo siguiente: para reducir el ruido de $60\,\text{Hz}$ conviene revisar el cableado, el blindaje y las referencias de la etapa amplificadora, ya que la excitación medida no es su origen.
+
+\section{Conclusiones}
+\begin{enumerate}
+    \item Se documentó el hardware y se desarrolló un sistema modular en Python que adquiere, muestra, guarda y analiza las señales de la NI USB-6210, con dos canales diferenciales y doce RSE.
+    \item El canal con ganancia nominal de 251 presentó una ganancia efectiva de 266.56 y un offset de $-34.96\,\text{mV}$, con $R^2=0.9995$. La diferencia de $6.20\%$ confirma que la ganancia nominal no sustituye a la caracterización.
+    \item Se definió un procedimiento de medición puntual con media filtrada por IQR y 250 muestras. Sus límites de aceptación son iniciales.
+    \item La Fase 5 se cerró de forma parcial por cuatro rutas no funcionales en la PCB prototipo y por la falta de un patrón de desplazamiento.
+    \item Se registraron ensayos reales en prensa y en dos varillas. Los resultados se expresan en voltios, porque no hubo referencias simultáneas para convertirlos a presión, carga o milímetros.
+    \item La compensación de $180^\circ$ funciona en simulación, pero no redujo el ruido de los ensayos disponibles, cuya excitación casi no tenía rizado.
+    \item La interfaz de seis pestañas, el manual y los scripts de instalación permiten instalar y usar el sistema sin modificar el código.
+\end{enumerate}
+
+\section{Recomendaciones}
+\begin{itemize}
+    \item Incorporar el CSV de la captura de 8 horas, con el canal, las fuentes utilizadas y el método de cálculo, para verificar la deriva reportada.
+    \item Registrar qué diámetro de varilla corresponde a \texttt{test3} y a \texttt{test5}, y repetir cada ensayo para evaluar la repetibilidad.
+    \item Revisar soldaduras y pistas de POT1, POT3, POT8 y POT9 antes de fabricar otra versión de la PCB.
+    \item Calibrar cada potenciómetro con un patrón de desplazamiento independiente, en ida y vuelta, y revisar los residuos y la histéresis.
+    \item Repetir los ensayos en prensa con un manómetro patrón, en incrementos y descensos controlados, y corregir la polaridad si se confirma la inversión.
+    \item Repetir las mediciones de la Fase 4 con una fuente estable antes de considerar definitivos sus límites.
+    \item Revisar el blindaje, las referencias y el cableado de la etapa amplificadora para reducir el ruido de $60\,\text{Hz}$.
+\end{itemize}
+
+\end{document}
