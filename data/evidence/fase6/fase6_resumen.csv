@@ -1,0 +1,6 @@
+ensayo,descripcion,archivo,muestras,duracion_s,fs_hz,ratio_promedio_V_V,ratio_directo_rms_uV_V,ratio_compensado_rms_uV_V,cambio_rms_por_compensacion_pct,correlacion_ai0_ai1,excitacion_60Hz_mV,senal_60Hz_mV
+oil_1,"Prensa, registro 1 (Honeywell Sensotec)",ajuste_exp_oil_1_002_20261214_160121_muestreo_real_fs1000Hz.csv,848300,848.3,1000,0.015344,648.96,648.953,-0.00110684,-0.00832862,0.00456154,4.34801
+oil_2,"Prensa, registro 2 (Honeywell Sensotec)",ajuste_exp_oil_2_003_20261214_163559_muestreo_real_fs1000Hz.csv,275900,275.9,1000,0.0154111,618.593,618.596,0.00055654,0.00676109,0.0090756,6.03438
+CERO,Ensayo CERO (puesta a cero),experimento_CERO_001_20261218_115657.csv,107600,107.6,1000,0.236978,944.164,944.178,0.0014921,0.09521,0.00598015,8.32436
+test3,Ensayo test3 (varilla sin desvío),experimento_test3_004_20261218_120631.csv,134600,134.6,1000,0.227368,926.491,926.296,-0.0210405,-0.0148781,0.00892231,8.84827
+test5,Ensayo test5 (con desvío puntual del potenciómetro),experimento_test5_005_20261218_121305.csv,260650,260.65,1000,0.227176,929.868,929.69,-0.0190746,-0.0109548,0.00730021,8.85802

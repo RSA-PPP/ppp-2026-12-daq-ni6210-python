@@ -1,0 +1,210 @@
+{
+  "metodo": {
+    "curvas": "medias de 100 muestras",
+    "ratio": "ai1/ai0, media móvil centrada de 1000 muestras",
+    "rms": "sin media ni tendencia lineal"
+  },
+  "pendiente": "Captura continua de 8 h con deriva reportada < 0.5 uV/min: observación experimental sin CSV en el repositorio; no se analiza aquí.",
+  "ensayos": [
+    {
+      "ensayo": "oil_1",
+      "descripcion": "Prensa, registro 1 (Honeywell Sensotec)",
+      "archivo": "ajuste_exp_oil_1_002_20261214_160121_muestreo_real_fs1000Hz.csv",
+      "muestras": 848300,
+      "duracion_s": 848.3,
+      "fs_hz": 1000.0,
+      "tramo_estable_s": [
+        550,
+        650
+      ],
+      "ratio_promedio_V_V": 0.01534401645866782,
+      "ratio_directo_rms_uV_V": 648.9600925329802,
+      "ratio_compensado_rms_uV_V": 648.9529095967665,
+      "cambio_rms_por_compensacion_pct": -0.0011068378928502653,
+      "correlacion_ai0_ai1": -0.008328615158682096,
+      "excitacion_60Hz_mV": 0.0045615427716207925,
+      "senal_60Hz_mV": 4.348011029462422,
+      "canales": {
+        "ai1": {
+          "inicio_V": -0.007785704271329455,
+          "final_V": 0.12241194883846732,
+          "minimo_V": -0.051694227315539444,
+          "maximo_V": 0.3373466100222893
+        },
+        "ai0": {
+          "inicio_V": 0.0006659798477991201,
+          "final_V": 7.965774692263652,
+          "minimo_V": 0.0005919945649880185,
+          "maximo_V": 7.965902736311953
+        }
+      }
+    },
+    {
+      "ensayo": "oil_2",
+      "descripcion": "Prensa, registro 2 (Honeywell Sensotec)",
+      "archivo": "ajuste_exp_oil_2_003_20261214_163559_muestreo_real_fs1000Hz.csv",
+      "muestras": 275900,
+      "duracion_s": 275.9,
+      "fs_hz": 1000.0,
+      "tramo_estable_s": [
+        250,
+        270
+      ],
+      "ratio_promedio_V_V": 0.015411149272196894,
+      "ratio_directo_rms_uV_V": 618.5928095055247,
+      "ratio_compensado_rms_uV_V": 618.5962522188642,
+      "cambio_rms_por_compensacion_pct": 0.0005565395017059771,
+      "correlacion_ai0_ai1": 0.006761087941598417,
+      "excitacion_60Hz_mV": 0.009075599084660583,
+      "senal_60Hz_mV": 6.034380347191481,
+      "canales": {
+        "ai1": {
+          "inicio_V": 0.12183098354781437,
+          "final_V": 0.12248475035254097,
+          "minimo_V": -0.056139920850828126,
+          "maximo_V": 0.1235423781320641
+        },
+        "ai0": {
+          "inicio_V": 7.962269955020508,
+          "final_V": 7.962900244776953,
+          "minimo_V": 7.962187025619148,
+          "maximo_V": 7.96354835679205
+        }
+      }
+    },
+    {
+      "ensayo": "CERO",
+      "descripcion": "Ensayo CERO (puesta a cero)",
+      "archivo": "experimento_CERO_001_20261218_115657.csv",
+      "muestras": 107600,
+      "duracion_s": 107.6,
+      "fs_hz": 1000.0,
+      "tramo_estable_s": [
+        40,
+        60
+      ],
+      "ratio_promedio_V_V": 0.23697779615991088,
+      "ratio_directo_rms_uV_V": 944.1637926620185,
+      "ratio_compensado_rms_uV_V": 944.1778805137178,
+      "cambio_rms_por_compensacion_pct": 0.0014920982787991477,
+      "correlacion_ai0_ai1": 0.09521002312031154,
+      "excitacion_60Hz_mV": 0.005980150621563505,
+      "senal_60Hz_mV": 8.324359410977312,
+      "canales": {
+        "ai0": {
+          "inicio_V": 0.0007080692530196634,
+          "final_V": 7.964616705822279,
+          "minimo_V": 0.0006314533825786304,
+          "maximo_V": 7.964978740997057
+        },
+        "ai1": {
+          "inicio_V": 0.019431146414498023,
+          "final_V": 1.8880856495870146,
+          "minimo_V": 0.016632003758686738,
+          "maximo_V": 1.8882519026485753
+        },
+        "ai15": {
+          "inicio_V": 0.0006780147871012482,
+          "final_V": 3.4847023754288715,
+          "minimo_V": 0.0005887063303970336,
+          "maximo_V": 3.484850082852069
+        }
+      }
+    },
+    {
+      "ensayo": "test3",
+      "descripcion": "Ensayo test3 (varilla sin desvío)",
+      "archivo": "experimento_test3_004_20261218_120631.csv",
+      "muestras": 134600,
+      "duracion_s": 134.6,
+      "fs_hz": 1000.0,
+      "tramo_estable_s": [
+        0,
+        15
+      ],
+      "ratio_promedio_V_V": 0.22736780506292156,
+      "ratio_directo_rms_uV_V": 926.491341090228,
+      "ratio_compensado_rms_uV_V": 926.2964023252915,
+      "cambio_rms_por_compensacion_pct": -0.021040538242600437,
+      "correlacion_ai0_ai1": -0.014878116449259899,
+      "excitacion_60Hz_mV": 0.008922308903308326,
+      "senal_60Hz_mV": 8.848268417772324,
+      "canales": {
+        "ai1": {
+          "inicio_V": 1.8140910019372694,
+          "final_V": 1.8138501059837402,
+          "minimo_V": 1.5591721101921048,
+          "maximo_V": 1.8142272005503242
+        },
+        "ai0": {
+          "inicio_V": 7.978474136550879,
+          "final_V": 7.978801579449179,
+          "minimo_V": 7.978368452530491,
+          "maximo_V": 7.978874841427244
+        },
+        "ai15": {
+          "inicio_V": 2.7743297830445948,
+          "final_V": 3.4870894712314016,
+          "minimo_V": 1.923801268935091,
+          "maximo_V": 3.4873689147678033
+        }
+      },
+      "varilla": {
+        "liberacion_s": 128.9,
+        "excursion_puente_mV": -254.9188917451646,
+        "instante_extremo_puente_s": 113.15,
+        "recorrido_potenciometro_V": -0.7400998409630533
+      }
+    },
+    {
+      "ensayo": "test5",
+      "descripcion": "Ensayo test5 (con desvío puntual del potenciómetro)",
+      "archivo": "experimento_test5_005_20261218_121305.csv",
+      "muestras": 260650,
+      "duracion_s": 260.65,
+      "fs_hz": 1000.0,
+      "tramo_estable_s": [
+        190,
+        210
+      ],
+      "ratio_promedio_V_V": 0.22717558586795905,
+      "ratio_directo_rms_uV_V": 929.8677801203502,
+      "ratio_compensado_rms_uV_V": 929.6904117245338,
+      "cambio_rms_por_compensacion_pct": -0.01907458238777915,
+      "correlacion_ai0_ai1": -0.01095484475883819,
+      "excitacion_60Hz_mV": 0.007300212141796095,
+      "senal_60Hz_mV": 8.858019952538285,
+      "canales": {
+        "ai1": {
+          "inicio_V": 1.809680153039501,
+          "final_V": 1.8751011338148489,
+          "minimo_V": 1.4364482880203997,
+          "maximo_V": 1.8934972224178501
+        },
+        "ai0": {
+          "inicio_V": 7.9790668746193045,
+          "final_V": 7.979484809871313,
+          "minimo_V": 7.978986641573304,
+          "maximo_V": 7.979657442449882
+        },
+        "ai15": {
+          "inicio_V": 2.7020425524983427,
+          "final_V": 3.4878612613880904,
+          "minimo_V": 1.1315622475676768,
+          "maximo_V": 3.4881022109976225
+        }
+      },
+      "varilla": {
+        "liberacion_s": 184.8,
+        "excursion_puente_mV": -373.23186501910135,
+        "instante_extremo_puente_s": 166.25,
+        "recorrido_potenciometro_V": -1.4461065078496502
+      },
+      "desvio_potenciometro": {
+        "inicio_s": 88.7,
+        "fin_s": 110.8,
+        "meseta_V": 3.0097699611696638
+      }
+    }
+  ]
+}
